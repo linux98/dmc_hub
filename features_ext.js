@@ -522,9 +522,29 @@
   }
 
   /* ==========================================================================
-     MODULE 4: EXECUTIVE SPEECH SYNTHESIZER WITH PASSCODE GATE (PIN = 6547)
+     MODULE 4: EXECUTIVE SPEECH SYNTHESIZER WITH PASSCODE GATE
      ========================================================================== */
-  const EXECUTIVE_PASSCODE = '6547';
+  const EXECUTIVE_PASSCODE_HASH = 'd784c65b7e2e0c9beed4c617e4d63113e7bb4ca243075f226a87c4bc2fdca967';
+  const EXECUTIVE_PASSCODE_SALT = 'dmc-sakonnakhon:';
+
+  async function verifyExecutivePasscode(pin) {
+    if (!pin) return false;
+    const payload = EXECUTIVE_PASSCODE_SALT + String(pin).trim();
+    if (window.crypto && window.crypto.subtle) {
+      const buf = new TextEncoder().encode(payload);
+      const digest = await window.crypto.subtle.digest('SHA-256', buf);
+      const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      return hex === EXECUTIVE_PASSCODE_HASH;
+    }
+    // Fallback for non-HTTPS file:// contexts where crypto.subtle is unavailable
+    let h = 2166136261;
+    for (let i = 0; i < payload.length; i++) {
+      h ^= payload.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) === 1602095853;
+  }
+
   let currentSpeechContext = 'board';
 
   function initExecutiveSpeechModule() {
@@ -570,9 +590,9 @@
       if (pinErrorMsg) pinErrorMsg.style.display = 'none';
     }
 
-    function handlePinSubmit() {
+    async function handlePinSubmit() {
       const enteredPin = pinInput ? pinInput.value.trim() : '';
-      if (enteredPin === EXECUTIVE_PASSCODE) {
+      if (await verifyExecutivePasscode(enteredPin)) {
         // Clear PIN input immediately upon success (no token stored anywhere)
         if (pinInput) pinInput.value = '';
         if (pinErrorMsg) pinErrorMsg.style.display = 'none';
@@ -1040,6 +1060,73 @@
 
     renderCohortRows();
 
+    // Populate M.3 -> M.4 Transition Matrix & Leakage Watchlist
+    const clusterListEl = document.getElementById('transitionClusterList');
+    const watchlistEl = document.getElementById('transitionWatchlistBox');
+    if (clusterListEl && watchlistEl) {
+      const clusterMap = {};
+      const m3m4Schools = [];
+      DASHBOARD_DATA.forEach(s => {
+        const m3_68 = s.y68_1?.grades?.['ม3']?.total || 0;
+        const m4_69 = s.y69_1?.grades?.['ม4']?.total || 0;
+        const cl = s.cluster || 'ทั่วไป';
+        if (!clusterMap[cl]) clusterMap[cl] = { name: cl, m3: 0, m4: 0, count: 0 };
+        clusterMap[cl].m3 += m3_68;
+        clusterMap[cl].m4 += m4_69;
+        clusterMap[cl].count += 1;
+        if (m3_68 > 0) {
+          m3m4Schools.push({
+            name: s.shortName || s.name,
+            cluster: cl,
+            m3: m3_68,
+            m4: m4_69,
+            diff: m4_69 - m3_68,
+            rate: (m4_69 / m3_68) * 100
+          });
+        }
+      });
+
+      const clustersSorted = Object.values(clusterMap)
+        .map(c => ({ ...c, rate: c.m3 > 0 ? (c.m4 / c.m3) * 100 : 0 }))
+        .sort((a, b) => b.rate - a.rate);
+
+      clusterListEl.innerHTML = clustersSorted.map(c => {
+        const barColor = c.rate >= 90 ? '#16a34a' : c.rate >= 80 ? '#0284c7' : '#d97706';
+        const barW = Math.min(100, Math.max(8, c.rate));
+        return `
+          <div style="padding: 6px 0; border-bottom: 1px dashed var(--border-color);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <span style="font-weight: 600; color: var(--text-main);">${c.name} <span style="color: var(--text-muted); font-weight: 400;">(${c.count} ร.ร.)</span></span>
+              <span style="font-weight: 700; color: ${barColor};">${c.rate.toFixed(1)}% (${c.m3.toLocaleString()} ➔ ${c.m4.toLocaleString()})</span>
+            </div>
+            <div style="height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden;">
+              <div style="width: ${barW}%; height: 100%; background: ${barColor}; border-radius: 999px;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const topTransition = [...m3m4Schools].sort((a, b) => b.rate - a.rate).slice(0, 4);
+      const lowTransition = [...m3m4Schools].sort((a, b) => a.rate - b.rate).slice(0, 4);
+
+      watchlistEl.innerHTML = `
+        <div style="font-weight: 700; color: #15803d; font-size: 12px;">🌟 ดึงดูด/รักษาผู้เรียน ม.4 สูงสุด (Top 4)</div>
+        ${topTransition.map(r => `
+          <div style="display: flex; justify-content: space-between; padding: 4px 8px; background: #f0fdf4; border-radius: 6px;">
+            <span><strong>${r.name}</strong> (${r.m3} ➔ ${r.m4} คน)</span>
+            <span style="font-weight: 700; color: #16a34a;">${r.rate.toFixed(1)}%</span>
+          </div>
+        `).join('')}
+        <div style="font-weight: 700; color: #b45309; font-size: 12px; margin-top: 6px;">⚠️ กลุ่มรอยต่อ ม.3 ➔ ม.4 ลดลงมาก (แนะแนว/สายอาชีพ)</div>
+        ${lowTransition.map(r => `
+          <div style="display: flex; justify-content: space-between; padding: 4px 8px; background: #fffbeb; border-radius: 6px;">
+            <span><strong>${r.name}</strong> (${r.m3} ➔ ${r.m4} คน)</span>
+            <span style="font-weight: 700; color: #d97706;">${r.rate.toFixed(1)}% (${r.diff})</span>
+          </div>
+        `).join('')}
+      `;
+    }
+
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         renderCohortRows(e.target.value);
@@ -1326,7 +1413,7 @@
       { title: 'ติดตามรุ่นนักเรียน (Cohort Tracking)', desc: 'การเลื่อนชั้น ม.1 สู่ ม.6 ข้ามปี', tag: 'โมดูล', targetId: 'cohortSection' },
       { title: 'ดัชนีสุขภาวะ 45 ร.ร. (Health Index)', desc: 'เรดาร์ชาร์ต 100 คะแนนเต็ม 5 มิติ', tag: 'โมดูล', targetId: 'healthIndexSection' },
       { title: 'สคริปต์รายงาน ผอ.เขต 🔒', desc: 'เครื่องมือสร้างสุนทรพจน์ทางการ กศจ./สพฐ.', tag: 'เครื่องมือ', targetId: 'openExecutiveSpeechBtn', isButton: true },
-      { title: 'AI Executive Policy Copilot 🔒', desc: 'ผู้ช่วยอัจฉริยะ ผอ.เขต (ต้องใส่รหัส 6547)', tag: 'เครื่องมือ', targetId: 'menuAiCopilot', isButton: true },
+      { title: 'AI Executive Policy Copilot 🔒', desc: 'ผู้ช่วยอัจฉริยะ ผอ.เขต (ต้องใส่รหัสผ่านผู้บริหาร)', tag: 'เครื่องมือ', targetId: 'menuAiCopilot', isButton: true },
       { title: 'เส้นทางตรวจเยี่ยมโรงเรียน (Route Planner)', desc: 'ระบบวางแผนเส้นทางตรวจราชการและคำนวณเวลา', tag: 'เครื่องมือ', targetId: 'btnToggleRoutePlanner', isButton: true },
       { title: 'เอกสารสรุปหน้าเดียว A4 (One-Pager)', desc: 'พรีวิวและพิมพ์สรุปนโยบายหน้าเดียว A4', tag: 'เอกสาร', targetId: 'btnOpenOnePager', isButton: true }
     ];
@@ -1622,8 +1709,7 @@
     const msgBox = document.getElementById('copilotMessages');
     const chips = document.querySelectorAll('#copilotChipsBar .copilot-chip');
 
-    // Security Gate Elements (Passcode 6547)
-    const COPILOT_PASSCODE = '6547';
+    // Security Gate Elements
     const authModal = document.getElementById('copilotAuthModal');
     const authCard = document.getElementById('copilotSecurityGateCard');
     const pinInput = document.getElementById('copilotPinInput');
@@ -1670,9 +1756,9 @@
       setTimeout(() => input.focus(), 150);
     }
 
-    function handleCopilotPinSubmit() {
+    async function handleCopilotPinSubmit() {
       const enteredPin = pinInput ? pinInput.value.trim() : '';
-      if (enteredPin === COPILOT_PASSCODE) {
+      if (await verifyExecutivePasscode(enteredPin)) {
         if (pinInput) pinInput.value = '';
         if (pinErrorMsg) pinErrorMsg.style.display = 'none';
         unlockAndOpenCopilot();

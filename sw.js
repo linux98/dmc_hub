@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dmc-hub-v1';
+const CACHE_NAME = 'dmc-hub-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -6,9 +6,12 @@ const ASSETS_TO_CACHE = [
   './app.js',
   './features_ext.js',
   './data.js',
+  './gis_data.js',
   './manifest.json',
   './garuda.png',
-  './xlsx.full.min.js'
+  './favicon.svg',
+  './favicon-32x32.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {

@@ -14,15 +14,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=1.5">
   <!-- Leaflet CSS & JS for Interactive Spatial GIS Intelligence -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
   <!-- PWA Manifest & Mobile Capability -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1e3a8a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Chart.js CDN (Pinned + SRI) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js" integrity="sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0" crossorigin="anonymous"></script>
 </head>
 <body>
   <div class="app-container">
@@ -283,7 +283,7 @@
             </a>
           </li>
           <li class="nav-item" id="menuAiCopilot">
-            <a href="#" title="AI Executive Policy Copilot 🔒 (Passcode: 6547)">
+            <a href="#" title="AI Executive Policy Copilot 🔒 (สำหรับผู้บริหาร)">
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"></path>
@@ -1629,6 +1629,18 @@
             </tbody>
           </table>
         </div>
+
+        <!-- 2570 Budget Impact & Size Crossing Simulator -->
+        <div id="budgetImpact2570Panel" style="border: 1px solid #cbd5e1; border-radius: var(--radius-md); padding: 16px; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <h4 style="margin: 0; font-size: 14px; font-weight: 700; color: #1e3a8a;">
+              🔮 คาดการณ์ผลกระทบงบประมาณปี 2570 & การเปลี่ยนขนาดสถานศึกษา (Budget Impact 2569 ➔ 2570)
+            </h4>
+            <span id="budgetImpact2570Badge" style="font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #dbeafe; color: #1e40af;">คำนวณตามสัดส่วน Cohort + สไลเดอร์ปัจจุบัน</span>
+          </div>
+          <div id="budgetImpact2570Grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;"></div>
+          <div id="budgetSizeCrossingBox" style="font-size: 12px; color: #334155; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px;"></div>
+        </div>
       </section>
       <!-- 7.6 What-If Policy Sandbox & Scenario Simulator -->
       <section class="table-panel" id="policySandboxSection" style="display: flex; flex-direction: column; gap: 20px;">
@@ -2037,6 +2049,22 @@
               <!-- Dynamically populated -->
             </tbody>
           </table>
+        </div>
+
+        <!-- M.3 -> M.4 Transition Matrix & Leakage Watchlist -->
+        <div id="transitionMatrixPanel" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 4px;">
+          <div style="border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; background: var(--bg-card);">
+            <h4 style="margin: 0 0 10px 0; font-size: 13.5px; color: #1e3a8a; font-weight: 700;">
+              🎓 อัตราการเปลี่ยนผ่าน ม.3 ➔ ม.4 รายสหวิทยาเขต (Transition Matrix)
+            </h4>
+            <div id="transitionClusterList" style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px;"></div>
+          </div>
+          <div style="border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; background: var(--bg-card);">
+            <h4 style="margin: 0 0 10px 0; font-size: 13.5px; color: #b45309; font-weight: 700;">
+              🔎 จุดเฝ้าระวังรอยต่อช่วงชั้น ม.3 ➔ ม.4 (Top Retention vs Leakage Watchlist)
+            </h4>
+            <div id="transitionWatchlistBox" style="display: flex; flex-direction: column; gap: 8px; font-size: 12px;"></div>
+          </div>
         </div>
       </section>
 
@@ -2451,11 +2479,10 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.0"></script>
+  <script src="data.js?v=2.1"></script>
   <script src="gis_data.js"></script>
-  <script src="xlsx.full.min.js"></script>
-  <script src="app.js?v=2.0"></script>
-  <script src="features_ext.js?v=1.0"></script>
+  <script src="app.js?v=2.1"></script>
+  <script src="features_ext.js?v=1.1"></script>
   <!-- Service Worker Registration for PWA Offline Field Support -->
   <script>
     if ('serviceWorker' in navigator) {
@@ -2698,7 +2725,7 @@
           </div>
         </div>
         <div class="copilot-header-actions">
-          <button id="btnLockCopilot" class="copilot-header-btn" title="ล็อกเซสชัน AI (Passcode: 6547)">
+          <button id="btnLockCopilot" class="copilot-header-btn" title="ล็อกเซสชัน AI (สำหรับผู้บริหาร)">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>

@@ -1,5 +1,24 @@
 // DMC Dashboard Application Logic - Mission BOSS Light Minimal Style
 
+// Lazy-load SheetJS (881 KB) only when user triggers an Excel export
+let _xlsxLoadPromise = null;
+window.ensureXlsxLoaded = function ensureXlsxLoaded() {
+  if (typeof XLSX !== 'undefined') return Promise.resolve(window.XLSX);
+  if (_xlsxLoadPromise) return _xlsxLoadPromise;
+  _xlsxLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'xlsx.full.min.js';
+    s.async = true;
+    s.onload = () => resolve(window.XLSX);
+    s.onerror = () => {
+      _xlsxLoadPromise = null;
+      reject(new Error('ไม่สามารถโหลดไลบรารี Excel (xlsx.full.min.js) ได้'));
+    };
+    document.head.appendChild(s);
+  });
+  return _xlsxLoadPromise;
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   // Elements
   const schoolSelector = document.getElementById('schoolSelector');
@@ -39,8 +58,18 @@ document.addEventListener('DOMContentLoaded', () => {
   let selectedPeriod = 'y69_2'; // alias to targetPeriod
   let searchQuery = '';
 
-  // Helper for human-readable period labels
+  // Helper for human-readable period labels (dynamic via PERIODS_META with fallback)
+  function getPeriodMeta(pKey) {
+    if (typeof PERIODS_META !== 'undefined' && Array.isArray(PERIODS_META)) {
+      const normalized = pKey === 'y68' ? 'y68_1' : pKey;
+      return PERIODS_META.find(p => p.key === normalized) || null;
+    }
+    return null;
+  }
+
   function getPeriodLabel(pKey) {
+    const meta = getPeriodMeta(pKey);
+    if (meta && meta.shortLabel) return meta.shortLabel;
     if (pKey === 'y68' || pKey === 'y68_1') return '2568 เทอม 1';
     if (pKey === 'y68_2') return '2568 เทอม 2';
     if (pKey === 'y68_3') return '2568 สิ้นปี';
@@ -50,6 +79,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getPeriodFullLabel(pKey) {
+    const meta = getPeriodMeta(pKey);
+    if (meta && meta.fullLabel) return meta.fullLabel;
     if (pKey === 'y68' || pKey === 'y68_1') return 'ปี 2568 เทอม 1 (10 มิ.ย. 68)';
     if (pKey === 'y68_2') return 'ปี 2568 เทอม 2 (10 พ.ย. 68)';
     if (pKey === 'y68_3') return 'ปี 2568 สิ้นปี (30 เม.ย. 69)';
@@ -57,6 +88,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (pKey === 'y69_2') return 'ปี 2569 เทอม 2 (10 พ.ย. 69)';
     return pKey;
   }
+
+  function syncDynamicPeriodSelectors() {
+    if (typeof PERIODS_META === 'undefined' || !Array.isArray(PERIODS_META)) return;
+    [basePeriodSelect, targetPeriodSelect].forEach(sel => {
+      if (!sel) return;
+      const existing = new Set(Array.from(sel.options).map(o => o.value));
+      PERIODS_META.forEach(p => {
+        if (!existing.has(p.key)) {
+          const opt = document.createElement('option');
+          opt.value = p.key;
+          opt.textContent = p.fullLabel || p.shortLabel || p.key;
+          sel.appendChild(opt);
+        }
+      });
+    });
+  }
+  syncDynamicPeriodSelectors();
   let currentSortKey = 'change';
   let currentSortDir = 'desc';
   let currentClusterFilter = 'all'; // 'all', 'decline', 'overcrowded', 'small'
@@ -2236,9 +2284,11 @@ document.addEventListener('DOMContentLoaded', () => {
     renderComparisonChart(schA, schB);
   }
 
-  function exportComparisonToExcel() {
-    if (typeof XLSX === 'undefined') {
-      alert('โมดูล Excel กำลังโหลด กรุณาลองใหม่อีกครั้ง');
+  async function exportComparisonToExcel() {
+    try {
+      await window.ensureXlsxLoaded();
+    } catch (e) {
+      alert(e.message);
       return;
     }
     const schA = DASHBOARD_DATA.find(s => s.id === comparisonSchoolA);
@@ -2854,9 +2904,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function exportRetentionToExcel() {
-    if (typeof XLSX === 'undefined') {
-      alert('โมดูล Excel กำลังโหลด กรุณาลองใหม่อีกครั้ง');
+  async function exportRetentionToExcel() {
+    try {
+      await window.ensureXlsxLoaded();
+    } catch (e) {
+      alert(e.message);
       return;
     }
     const data = getRetentionModeData();
@@ -3157,9 +3209,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function exportDistrictToExcel() {
-    if (typeof XLSX === 'undefined') {
-      alert('โมดูล Excel กำลังโหลด กรุณาลองใหม่อีกครั้ง');
+  async function exportDistrictToExcel() {
+    try {
+      await window.ensureXlsxLoaded();
+    } catch (e) {
+      alert(e.message);
       return;
     }
     const groupList = getDistrictData();
@@ -3564,9 +3618,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function exportForecastToExcel() {
-    if (typeof XLSX === 'undefined') {
-      alert('โมดูล Excel กำลังโหลด กรุณาลองใหม่อีกครั้ง');
+  async function exportForecastToExcel() {
+    try {
+      await window.ensureXlsxLoaded();
+    } catch (e) {
+      alert(e.message);
       return;
     }
     const data = getForecastData();
@@ -3712,6 +3768,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const mult = 1.0 + budgetSimMultiplier;
 
+    function compute3TierBudget(stdMTon, stdMPlai, cctRate, multiplier) {
+      const stdTotal = stdMTon + stdMPlai;
+      const grantMTon = Math.round(stdMTon * 3800 * multiplier);
+      const grantMPlai = Math.round(stdMPlai * 4300 * multiplier);
+      const grantTotal = grantMTon + grantMPlai;
+      const freeBook = Math.round((stdMTon * 860 + stdMPlai * 1440) * multiplier);
+      const freeSupply = Math.round((stdMTon * 520 + stdMPlai * 520) * multiplier);
+      const freeUniform = Math.round((stdMTon * 500 + stdMPlai * 550) * multiplier);
+      const freeActivity = Math.round((stdMTon * 950 + stdMPlai * 1020) * multiplier);
+      const freeTotal = freeBook + freeSupply + freeUniform + freeActivity;
+      const cctStudents = Math.round(stdTotal * cctRate);
+      const cctGrant = Math.round(cctStudents * 3000 * multiplier);
+      const grandPackage = grantTotal + freeTotal + cctGrant;
+      return {
+        stdTotal, grantMTon, grantMPlai, grantTotal,
+        freeBook, freeSupply, freeUniform, freeActivity, freeTotal,
+        cctStudents, cctGrant, grandPackage,
+        avgPerStudent: stdTotal > 0 ? Math.round(grandPackage / stdTotal) : 0
+      };
+    }
+
     const records = DASHBOARD_DATA.map((s) => {
       const displayName = getSchoolDisplayName(s);
       const size = getSchoolSize(s);
@@ -3721,27 +3798,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const stdMTon = pTarget?.levels?.['มต้น']?.total || 0;
       const stdMPlai = pTarget?.levels?.['มปลาย']?.total || 0;
 
-      // Tier 1: Basic Capitation Grant (สพฐ.)
-      const grantMTon = Math.round(stdMTon * 3800 * mult);
-      const grantMPlai = Math.round(stdMPlai * 4300 * mult);
-      const grantTotal = grantMTon + grantMPlai;
-
-      // Tier 2: 15-Year Free Education 5 Pillars (สพฐ.)
-      // MTon = 2,830 B (book 860, supply 520, uniform 500, act 950)
-      // MPlai = 3,530 B (book 1440, supply 520, uniform 550, act 1020)
-      const freeBook = Math.round((stdMTon * 860 + stdMPlai * 1440) * mult);
-      const freeSupply = Math.round((stdMTon * 520 + stdMPlai * 520) * mult);
-      const freeUniform = Math.round((stdMTon * 500 + stdMPlai * 550) * mult);
-      const freeActivity = Math.round((stdMTon * 950 + stdMPlai * 1020) * mult);
-      const freeTotal = freeBook + freeSupply + freeUniform + freeActivity;
-
-      // Tier 3: CCT Equity Fund (กสศ. & สพฐ. 3,000 B/person)
-      const cctStudents = Math.round(stdTotal * budgetSimCctRate);
-      const cctGrant = Math.round(cctStudents * 3000 * mult);
-
-      // Grand Total Package
-      const grandPackage = grantTotal + freeTotal + cctGrant;
-      const avgPerStudent = stdTotal > 0 ? Math.round(grandPackage / stdTotal) : 0;
+      const b = compute3TierBudget(stdMTon, stdMPlai, budgetSimCctRate, mult);
+      const {
+        grantMTon, grantMPlai, grantTotal,
+        freeBook, freeSupply, freeUniform, freeActivity, freeTotal,
+        cctStudents, cctGrant, grandPackage, avgPerStudent
+      } = b;
 
       totalGrantDistrict += grantTotal;
       totalGrantMTon += grantMTon;
@@ -3831,6 +3893,104 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderResourceTable(data);
     renderResourceCharts(data);
+    renderBudgetImpact2570(data);
+  }
+
+  function getObecSizeByCount(count) {
+    if (count <= 119) return 'S';
+    if (count <= 719) return 'M';
+    if (count <= 1679) return 'L';
+    return 'XL';
+  }
+
+  function renderBudgetImpact2570(data) {
+    const gridEl = document.getElementById('budgetImpact2570Grid');
+    const crossingEl = document.getElementById('budgetSizeCrossingBox');
+    if (!gridEl || !crossingEl || typeof DASHBOARD_DATA === 'undefined') return;
+
+    const mult = 1.0 + budgetSimMultiplier;
+    let totalStd2570 = 0;
+    let totalGrand2570 = 0;
+    const crossings = [];
+
+    DASHBOARD_DATA.forEach(s => {
+      const g68 = s.y68_1?.grades || {};
+      const g69 = (s.y69_2 || s.y69_1)?.grades || {};
+      const curTotal = (s.y69_2 || s.y69_1)?.total?.total || 0;
+      const curSize = getObecSizeByCount(curTotal);
+
+      const m1_68 = g68['ม1']?.total || 0;
+      const m1_69 = g69['ม1']?.total || 0;
+      const m2_69 = g69['ม2']?.total || 0;
+      const m3_69 = g69['ม3']?.total || 0;
+      const m4_69 = g69['ม4']?.total || 0;
+      const m5_69 = g69['ม5']?.total || 0;
+
+      const m1Growth = m1_68 > 0 ? Math.max(0.85, Math.min(1.15, m1_69 / m1_68)) : 1.0;
+      const pM1 = Math.round(m1_69 * m1Growth);
+      const pM2 = Math.round(m1_69 * 0.99);
+      const pM3 = Math.round(m2_69 * 0.99);
+      const pM4 = Math.round(m3_69 * 0.89);
+      const pM5 = Math.round(m4_69 * 0.98);
+      const pM6 = Math.round(m5_69 * 0.98);
+
+      const pMTon = pM1 + pM2 + pM3;
+      const pMPlai = pM4 + pM5 + pM6;
+      const pTotal = pMTon + pMPlai;
+      totalStd2570 += pTotal;
+
+      const grantMTon = Math.round(pMTon * 3800 * mult);
+      const grantMPlai = Math.round(pMPlai * 4300 * mult);
+      const freeTotal = Math.round((pMTon * 2830 + pMPlai * 3530) * mult);
+      const cctGrant = Math.round(Math.round(pTotal * budgetSimCctRate) * 3000 * mult);
+      totalGrand2570 += (grantMTon + grantMPlai + freeTotal + cctGrant);
+
+      const projSize = getObecSizeByCount(pTotal);
+      if (projSize !== curSize) {
+        crossings.push({
+          name: getSchoolDisplayName(s),
+          curTotal,
+          pTotal,
+          curSize,
+          projSize
+        });
+      }
+    });
+
+    const deltaBudget = totalGrand2570 - data.totalGrandPackageDistrict;
+    const deltaPct = data.totalGrandPackageDistrict > 0 ? (deltaBudget / data.totalGrandPackageDistrict) * 100 : 0;
+    const deltaStd = totalStd2570 - data.totalStudentsAll;
+    const deltaColor = deltaBudget >= 0 ? '#16a34a' : '#dc2626';
+    const deltaSign = deltaBudget >= 0 ? '+' : '';
+
+    gridEl.innerHTML = `
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">
+        <div style="font-size: 11px; color: #64748b; font-weight: 600;">คาดการณ์ประชากรนักเรียนปี 2570</div>
+        <div style="font-size: 20px; font-weight: 800; color: #1e3a8a; margin: 2px 0;">${totalStd2570.toLocaleString()} คน</div>
+        <div style="font-size: 11.5px; color: ${deltaStd >= 0 ? '#16a34a' : '#dc2626'}; font-weight: 600;">${deltaStd >= 0 ? '+' : ''}${deltaStd.toLocaleString()} คน เทียบปี 2569</div>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">
+        <div style="font-size: 11px; color: #64748b; font-weight: 600;">ประมาณการงบรวม 3 มิติ ปี 2570</div>
+        <div style="font-size: 20px; font-weight: 800; color: #6b21a8; margin: 2px 0;">${(totalGrand2570 / 1e6).toFixed(2)} ล้านบาท</div>
+        <div style="font-size: 11.5px; color: #64748b;">ปี 2569: ${(data.totalGrandPackageDistrict / 1e6).toFixed(2)} ล้านบาท</div>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">
+        <div style="font-size: 11px; color: #64748b; font-weight: 600;">ส่วนต่างงบประมาณ (Budget Delta)</div>
+        <div style="font-size: 20px; font-weight: 800; color: ${deltaColor}; margin: 2px 0;">${deltaSign}${(deltaBudget / 1e6).toFixed(2)} ล้านบาท</div>
+        <div style="font-size: 11.5px; color: ${deltaColor}; font-weight: 600;">${deltaSign}${deltaPct.toFixed(2)}% จากฐานปี 2569</div>
+      </div>
+    `;
+
+    if (crossings.length === 0) {
+      crossingEl.innerHTML = '✅ <strong>การเปลี่ยนเกณฑ์ขนาดสถานศึกษา สพฐ. ปี 2570:</strong> โรงเรียนทั้ง 45 แห่งยังคงอยู่ในเกณฑ์ขนาดเดิม (S ≤ 119 | M 120–719 | L 720–1,679 | XL ≥ 1,680)';
+    } else {
+      crossingEl.innerHTML = `
+        <div style="font-weight: 700; color: #b45309; margin-bottom: 6px;">⚠️ พบ ${crossings.length} โรงเรียนที่มีแนวโน้มเปลี่ยนเกณฑ์ขนาด สพฐ. ในปี 2570:</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          ${crossings.map(c => `<span style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 4px 10px; border-radius: 6px; font-weight: 600;">${c.name}: ${c.curSize} (${c.curTotal}) ➔ ${c.projSize} (${c.pTotal})</span>`).join('')}
+        </div>
+      `;
+    }
   }
 
   function renderResourceTable(data) {
@@ -4059,9 +4219,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function exportResourceToExcel() {
-    if (typeof XLSX === 'undefined') {
-      alert('โมดูล Excel กำลังโหลด กรุณาลองใหม่อีกครั้ง');
+  async function exportResourceToExcel() {
+    try {
+      await window.ensureXlsxLoaded();
+    } catch (e) {
+      alert(e.message);
       return;
     }
     const data = getResourceData();
@@ -4119,9 +4281,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function exportExecutiveMasterExcel() {
-    if (typeof XLSX === 'undefined') {
-      alert('โมดูล Excel กำลังโหลด กรุณาลองใหม่อีกครั้ง');
+  async function exportExecutiveMasterExcel() {
+    try {
+      await window.ensureXlsxLoaded();
+    } catch (e) {
+      alert(e.message);
       return;
     }
 
@@ -4425,7 +4589,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    function downloadSingleSheetExcel(rows, filename, sheetName) {
+    async function downloadSingleSheetExcel(rows, filename, sheetName) {
+      try { await window.ensureXlsxLoaded(); } catch (_) { /* fallback to CSV */ }
       if (typeof XLSX !== 'undefined') {
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -4619,7 +4784,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (excelDropdownMenu) excelDropdownMenu.classList.remove('show');
     }
 
-    function exportAllPeriodsMasterExcel() {
+    async function exportAllPeriodsMasterExcel() {
+      try { await window.ensureXlsxLoaded(); } catch (_) { /* fallback */ }
       if (typeof XLSX === 'undefined') {
         exportActiveComparisonExcel();
         return;

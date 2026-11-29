@@ -1,0 +1,37 @@
+[
+  {
+    "key": "y68_1",
+    "file": "2568-1-schoolmis.csv",
+    "shortLabel": "2568 เทอม 1",
+    "fullLabel": "ปี 2568 เทอม 1 (10 มิ.ย. 68)",
+    "date": "10 มิ.ย. 68"
+  },
+  {
+    "key": "y68_2",
+    "file": "2568-2-schoolmis.csv",
+    "shortLabel": "2568 เทอม 2",
+    "fullLabel": "ปี 2568 เทอม 2 (10 พ.ย. 68)",
+    "date": "10 พ.ย. 68"
+  },
+  {
+    "key": "y68_3",
+    "file": "2568-3-schoolmis.csv",
+    "shortLabel": "2568 สิ้นปี",
+    "fullLabel": "ปี 2568 สิ้นปี (30 เม.ย. 69)",
+    "date": "30 เม.ย. 69"
+  },
+  {
+    "key": "y69_1",
+    "file": "2569-1-schoolmis.csv",
+    "shortLabel": "2569 เทอม 1",
+    "fullLabel": "ปี 2569 เทอม 1 (10 มิ.ย. 69)",
+    "date": "10 มิ.ย. 69"
+  },
+  {
+    "key": "y69_2",
+    "file": "2569-2-schoolmis.csv",
+    "shortLabel": "2569 เทอม 2",
+    "fullLabel": "ปี 2569 เทอม 2 (10 พ.ย. 69)",
+    "date": "10 พ.ย. 69"
+  }
+]
