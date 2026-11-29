@@ -26,6 +26,9 @@
     initAiCopilotModule();
     initSidebarNavigation();
     initInspectionRoutePlanner();
+    initClassSizeEfficiencyModule();
+    initGisEquityNetworkOverlay();
+    initCsvValidatorModule();
   });
 
   /* ==========================================================================
@@ -3252,6 +3255,309 @@ ${grounding}`;
     printWin.document.open();
     printWin.document.write(html);
     printWin.document.close();
+  }
+
+  /* ==========================================================================
+     MODULE 14: CLASS SIZE EFFICIENCY & ANOMALY DETECTOR (ม.1–ม.6)
+     ========================================================================== */
+  function initClassSizeEfficiencyModule() {
+    if (typeof DASHBOARD_DATA === 'undefined') return;
+    const kpiGrid = document.getElementById('classEffKpiGrid');
+    const tbody = document.getElementById('classEffTableBody');
+    const filterBtns = document.querySelectorAll('.class-eff-filter');
+    if (!kpiGrid || !tbody) return;
+
+    const grades = ['ม1', 'ม2', 'ม3', 'ม4', 'ม5', 'ม6'];
+    let underRoomsTotal = 0;
+    let overRoomsTotal = 0;
+    let normalRoomsTotal = 0;
+
+    const rowsData = DASHBOARD_DATA.map(s => {
+      const p = s.y69_2 || s.y69_1 || {};
+      const totalStd = p.total?.total || 0;
+      const size = totalStd <= 119 ? 'S' : totalStd <= 719 ? 'M' : totalStd <= 1679 ? 'L' : 'XL';
+      let hasUnder = false;
+      let hasOver = false;
+      let underCount = 0;
+      let overCount = 0;
+
+      const gradeCells = {};
+      grades.forEach(g => {
+        const gObj = p.grades?.[g] || { total: 0, rooms: 0 };
+        const avg = gObj.rooms > 0 ? gObj.total / gObj.rooms : 0;
+        let status = 'normal';
+        if (gObj.rooms > 0 && avg < 15) {
+          status = 'under';
+          hasUnder = true;
+          underCount += gObj.rooms;
+          underRoomsTotal += gObj.rooms;
+        } else if (gObj.rooms > 0 && avg > 40) {
+          status = 'over';
+          hasOver = true;
+          overCount += gObj.rooms;
+          overRoomsTotal += gObj.rooms;
+        } else if (gObj.rooms > 0) {
+          normalRoomsTotal += gObj.rooms;
+        }
+        gradeCells[g] = { total: gObj.total, rooms: gObj.rooms, avg, status };
+      });
+
+      return {
+        name: s.shortName || s.name,
+        size,
+        gradeCells,
+        hasUnder,
+        hasOver,
+        underCount,
+        overCount
+      };
+    });
+
+    const underSchools = rowsData.filter(r => r.hasUnder).length;
+    const overSchools = rowsData.filter(r => r.hasOver).length;
+    const totalRooms = underRoomsTotal + overRoomsTotal + normalRoomsTotal;
+    const efficiencyPct = totalRooms > 0 ? (normalRoomsTotal / totalRooms) * 100 : 100;
+
+    kpiGrid.innerHTML = `
+      <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px;">
+        <div style="font-size: 11px; color: #166534; font-weight: 600;">ห้องเรียนสมดุล (15–40 คน/ห้อง)</div>
+        <div style="font-size: 20px; font-weight: 800; color: #15803d; margin: 2px 0;">${efficiencyPct.toFixed(1)}%</div>
+        <div style="font-size: 11px; color: #166534;">${normalRoomsTotal.toLocaleString()} จาก ${totalRooms.toLocaleString()} ห้อง</div>
+      </div>
+      <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px;">
+        <div style="font-size: 11px; color: #b45309; font-weight: 600;">ต่ำกว่าเกณฑ์ (&lt; 15 คน/ห้อง)</div>
+        <div style="font-size: 20px; font-weight: 800; color: #d97706; margin: 2px 0;">${underRoomsTotal.toLocaleString()} ห้อง</div>
+        <div style="font-size: 11px; color: #92400e;">พบใน ${underSchools} โรงเรียน</div>
+      </div>
+      <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px;">
+        <div style="font-size: 11px; color: #991b1b; font-weight: 600;">แออัดเกินเกณฑ์ (&gt; 40 คน/ห้อง)</div>
+        <div style="font-size: 20px; font-weight: 800; color: #dc2626; margin: 2px 0;">${overRoomsTotal.toLocaleString()} ห้อง</div>
+        <div style="font-size: 11px; color: #991b1b;">พบใน ${overSchools} โรงเรียน</div>
+      </div>
+    `;
+
+    function renderClassEffTable(mode = 'all') {
+      tbody.innerHTML = '';
+      const filtered = rowsData.filter(r => {
+        if (mode === 'under') return r.hasUnder;
+        if (mode === 'over') return r.hasOver;
+        return true;
+      });
+
+      filtered.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        const cellHtml = grades.map(g => {
+          const c = r.gradeCells[g];
+          if (c.rooms === 0) return '<td style="text-align: center; color: #94a3b8;">-</td>';
+          let bg = 'transparent';
+          let col = '#1e293b';
+          if (c.status === 'under') { bg = '#fef3c7'; col = '#b45309'; }
+          if (c.status === 'over') { bg = '#fee2e2'; col = '#dc2626'; }
+          return `<td style="text-align: center; background: ${bg}; color: ${col}; font-weight: 600;" title="${c.total} คน / ${c.rooms} ห้อง">${c.avg.toFixed(1)}</td>`;
+        }).join('');
+
+        let statusBadge = '<span class="badge" style="background: #dcfce7; color: #166534; font-size: 11px;">สมดุล</span>';
+        if (r.hasUnder && r.hasOver) statusBadge = '<span class="badge" style="background: #f3e8ff; color: #6b21a8; font-size: 11px;">คละเกณฑ์</span>';
+        else if (r.hasOver) statusBadge = `<span class="badge" style="background: #fee2e2; color: #991b1b; font-size: 11px;">แออัด (${r.overCount} ห้อง)</span>`;
+        else if (r.hasUnder) statusBadge = `<span class="badge" style="background: #fef3c7; color: #92400e; font-size: 11px;">ต่ำกว่าเกณฑ์ (${r.underCount} ห้อง)</span>`;
+
+        tr.innerHTML = `
+          <td style="text-align: center; color: var(--text-muted);">${idx + 1}</td>
+          <td><strong>${r.name}</strong></td>
+          <td style="text-align: center; font-weight: 700;">${r.size}</td>
+          ${cellHtml}
+          <td style="text-align: center;">${statusBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    renderClassEffTable('all');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderClassEffTable(btn.dataset.mode || 'all');
+      });
+    });
+  }
+
+  /* ==========================================================================
+     MODULE 15: GIS CCT EQUITY & SMALL-SCHOOL HUB NETWORK OVERLAY (10 KM)
+     ========================================================================== */
+  function initGisEquityNetworkOverlay() {
+    const btn = document.getElementById('btnToggleEquityOverlay');
+    if (!btn || typeof DASHBOARD_DATA === 'undefined' || typeof SCHOOL_COORDINATES === 'undefined') return;
+
+    let overlayGroup = null;
+    let isActive = false;
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getCoords(s) {
+      return SCHOOL_COORDINATES[s.name] || SCHOOL_COORDINATES[s.shortName] || null;
+    }
+
+    btn.addEventListener('click', () => {
+      if (!gisMap || typeof L === 'undefined') return;
+      isActive = !isActive;
+
+      if (!isActive) {
+        if (overlayGroup) {
+          gisMap.removeLayer(overlayGroup);
+          overlayGroup = null;
+        }
+        btn.style.background = '#fffbeb';
+        btn.style.color = '#b45309';
+        return;
+      }
+
+      btn.style.background = '#d97706';
+      btn.style.color = '#ffffff';
+      overlayGroup = L.layerGroup().addTo(gisMap);
+
+      const enriched = DASHBOARD_DATA.map(s => {
+        const total = (s.y69_2 || s.y69_1)?.total?.total || 0;
+        const coords = getCoords(s);
+        return { s, total, coords, isSmall: total <= 119 };
+      }).filter(item => item.coords);
+
+      // 1. Draw CCT Equity Heat Circles (proportional to student count * 0.30)
+      enriched.forEach(item => {
+        const estCct = Math.round(item.total * 0.30);
+        const radiusMeters = Math.max(600, Math.min(3500, estCct * 4));
+        L.circle([item.coords.lat, item.coords.lng], {
+          radius: radiusMeters,
+          color: '#d97706',
+          weight: 1,
+          fillColor: '#f59e0b',
+          fillOpacity: 0.16
+        }).bindTooltip(`${item.s.shortName || item.s.name}: ประมาณการทุน CCT ~${estCct.toLocaleString()} คน`).addTo(overlayGroup);
+      });
+
+      // 2. Connect each Small school (<= 119) to nearest M/L/XL school within 10 km
+      const hubs = enriched.filter(i => !i.isSmall);
+      enriched.filter(i => i.isSmall).forEach(small => {
+        let bestHub = null;
+        let bestDist = Infinity;
+        hubs.forEach(h => {
+          const d = haversineKm(small.coords.lat, small.coords.lng, h.coords.lat, h.coords.lng);
+          if (d < bestDist) {
+            bestDist = d;
+            bestHub = h;
+          }
+        });
+        if (bestHub && bestDist <= 10.5) {
+          L.polyline([
+            [small.coords.lat, small.coords.lng],
+            [bestHub.coords.lat, bestHub.coords.lng]
+          ], {
+            color: '#dc2626',
+            weight: 2.5,
+            dashArray: '6, 6'
+          }).bindTooltip(
+            `เครือข่าย ร.ร.เล็ก: ${small.s.shortName || small.s.name} (${small.total} คน) ➔ ${bestHub.s.shortName || bestHub.s.name} (${bestDist.toFixed(2)} กม.)`
+          ).addTo(overlayGroup);
+        }
+      });
+    });
+  }
+
+  /* ==========================================================================
+     MODULE 16: IN-BROWSER SCHOOLMIS CSV VALIDATOR
+     ========================================================================== */
+  function initCsvValidatorModule() {
+    const fileInput = document.getElementById('csvValidatorInput');
+    const resultEl = document.getElementById('csvValidatorResult');
+    if (!fileInput || !resultEl || typeof DASHBOARD_DATA === 'undefined') return;
+
+    function parseCsvLine(line) {
+      const out = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          out.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const buf = new Uint8Array(ev.target.result);
+        let text = '';
+        let encodingUsed = 'UTF-8';
+        try {
+          text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+        } catch (_) {
+          text = new TextDecoder('windows-874').decode(buf);
+          encodingUsed = 'CP874 (TIS-620)';
+        }
+
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        const knownMap = new Map(DASHBOARD_DATA.map(s => [s.id, s]));
+        const foundIds = new Set();
+        let totalStudents = 0;
+        let totalRooms = 0;
+        const anomalies = [];
+
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (cols.length < 96) continue;
+          const schId = cols[2];
+          if (!knownMap.has(schId)) continue;
+          foundIds.add(schId);
+
+          const std = parseInt(cols[94], 10) || 0;
+          const rms = parseInt(cols[95], 10) || 0;
+          totalStudents += std;
+          totalRooms += rms;
+
+          const prev = (knownMap.get(schId).y69_2 || knownMap.get(schId).y69_1)?.total?.total || 0;
+          if (prev > 0) {
+            const pct = ((std - prev) / prev) * 100;
+            if (Math.abs(pct) >= 15) {
+              anomalies.push(`${knownMap.get(schId).shortName || knownMap.get(schId).name} (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%)`);
+            }
+          }
+        }
+
+        const missing = DASHBOARD_DATA.filter(s => !foundIds.has(s.id)).map(s => s.shortName || s.name);
+        const ok = foundIds.size === 45 && missing.length === 0;
+
+        resultEl.innerHTML = `
+          <div style="padding: 10px 12px; border-radius: 8px; border: 1px solid ${ok ? '#bbf7d0' : '#fecaca'}; background: ${ok ? '#f0fdf4' : '#fef2f2'}; color: ${ok ? '#166534' : '#991b1b'};">
+            <div style="font-weight: 700; margin-bottom: 4px;">
+              ${ok ? '✅ ไฟล์ผ่านการตรวจสอบ 45/45 โรงเรียน' : `⚠️ พบโรงเรียนเพียง ${foundIds.size}/45 แห่ง`}
+            </div>
+            <div>Encoding: <strong>${encodingUsed}</strong> | นร.รวม: <strong>${totalStudents.toLocaleString()}</strong> คน | ห้องเรียน: <strong>${totalRooms.toLocaleString()}</strong> ห้อง</div>
+            ${missing.length > 0 ? `<div style="margin-top: 4px;">ขาด: ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? '...' : ''}</div>` : ''}
+            ${anomalies.length > 0 ? `<div style="margin-top: 4px; color: #b45309;">🔎 เปลี่ยนแปลง ≥15% เทียบ y69_2: ${anomalies.join(', ')}</div>` : ''}
+          </div>
+        `;
+      };
+      reader.readAsArrayBuffer(file);
+    });
   }
 
 })();

@@ -64,3 +64,7 @@
    - ข้อความบนแบนเนอร์: "📊 ฐานข้อมูล DMC 5 รอบเวลา (2568 - 2569)" และ "งบรวมจัดสรร & CCT: 360.27 ล้านบาท"
 3. **Favicon ครบทุกแพลตฟอร์ม**:
    - `favicon.ico`, `favicon.svg`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png`, `manifest.json`
+4. **การอัปเกรดวิศวกรรมและโมดูลต่อยอด (29 พ.ย. 2569)**:
+   - **Data Pipeline & Auto-Discovery**: `periods.json` + `build_data.py` (`csv.reader`, รองรับ `utf-8-sig`/`cp874`, ตรวจ 45 โรงเรียน, สร้าง `PERIODS_META` + Compact JSON ลดขนาด `data.js` เหลือ ~137.6 KB)
+   - **Performance & Security**: Lazy-load `xlsx.full.min.js` (881 KB) เฉพาะตอน Export, Service Worker `dmc-hub-v2`, SHA-256 Passcode Gate (`verifyExecutivePasscode`), และ SRI (`sha384`) บน CDN (Leaflet 1.9.4 + Chart.js 4.6.2)
+   - **โมดูลวิเคราะห์ใหม่**: M.3 ➔ M.4 Transition Matrix, 2570 Budget Impact & Size Crossing Simulator, Class Size Efficiency (ม.1–ม.6), GIS CCT & Small-School Network Overlay (10 กม.), In-Browser CSV Validator, และ GitHub Actions CI (`.github/workflows/validate.yml`)

@@ -1149,6 +1149,10 @@
               <span>🔗</span>
               <span>โครงข่ายคู่พัฒนา</span>
             </button>
+            <button id="btnToggleEquityOverlay" class="btn btn-secondary" style="font-size: 13px; padding: 6px 14px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-weight: 600;" title="แสดงชั้นข้อมูลความเสมอภาค CCT และโครงข่ายโรงเรียนขนาดเล็กในรัศมี 10 กม.">
+              <span>🎯</span>
+              <span>เครือข่าย ร.ร.เล็ก &amp; CCT</span>
+            </button>
             <button id="btnResetMapView" class="btn btn-secondary" style="font-size: 13px; padding: 6px 12px; border-radius: 8px; cursor: pointer;">
               🔄 รีเซ็ตมุมมอง
             </button>
@@ -2248,6 +2252,45 @@
         </div>
       </section>
 
+      <!-- Class Size Efficiency & Anomaly Section (ม.1–ม.6) -->
+      <section class="table-panel" id="classSizeEfficiencySection" style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="panel-header-with-actions" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700; color: #1e3a8a;">
+              🏫 วิเคราะห์ความคุ้มค่าและผิดปกติขนาดห้องเรียน (Class Size Efficiency ม.1–ม.6)
+            </h3>
+            <p style="margin: 4px 0 0 0; color: #64748b; font-size: 0.875rem;">
+              คัดกรองห้องเรียนที่มีค่าเฉลี่ย &lt; 15 คน/ห้อง (ต่ำกว่าเกณฑ์) และ &gt; 40 คน/ห้อง (แออัด) แยกรายระดับชั้นจากฐานข้อมูล 45 โรงเรียน
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button class="cluster-tab-btn active class-eff-filter" data-mode="all">ทั้งหมด</button>
+            <button class="cluster-tab-btn class-eff-filter" data-mode="under">ต่ำกว่าเกณฑ์ (&lt; 15 คน/ห้อง)</button>
+            <button class="cluster-tab-btn class-eff-filter" data-mode="over">แออัด (&gt; 40 คน/ห้อง)</button>
+          </div>
+        </div>
+        <div id="classEffKpiGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;"></div>
+        <div class="responsive-table-wrapper" style="max-height: 380px; overflow-y: auto;">
+          <table class="dashboard-table" id="classEffTable" style="font-size: 12px;">
+            <thead>
+              <tr>
+                <th style="width: 40px; text-align: center;">ลำดับ</th>
+                <th>ชื่อโรงเรียน</th>
+                <th style="text-align: center;">ขนาด</th>
+                <th style="text-align: center;">ม.1 (นร./ห้อง)</th>
+                <th style="text-align: center;">ม.2 (นร./ห้อง)</th>
+                <th style="text-align: center;">ม.3 (นร./ห้อง)</th>
+                <th style="text-align: center;">ม.4 (นร./ห้อง)</th>
+                <th style="text-align: center;">ม.5 (นร./ห้อง)</th>
+                <th style="text-align: center;">ม.6 (นร./ห้อง)</th>
+                <th style="text-align: center;">สถานะความสมดุล</th>
+              </tr>
+            </thead>
+            <tbody id="classEffTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- Footer -->
       <footer class="footer-row">
         <p>DMC Hub — ศูนย์สารสนเทศและวิเคราะห์สถิตินักเรียนเชิงลึก © 2026 สพม.สกลนคร ✨</p>
@@ -2343,6 +2386,18 @@
           <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 700;">
             <input type="checkbox" id="settingDarkMode"> 🌙 โหมดการนำเสนอในที่มืด (Dark Mode)
           </label>
+        </div>
+
+        <!-- In-Browser CSV Validator for Future DMC Updates -->
+        <div class="settings-group" style="border-top: 1px solid var(--border-color); padding-top: 14px; margin-top: 6px;">
+          <label style="font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 6px;">
+            📥 ตรวจสอบไฟล์ DMC รอบใหม่ (CSV Validator)
+          </label>
+          <p style="font-size: 11.5px; color: #64748b; margin: 0 0 8px 0;">
+            เลือกไฟล์ CSV จากระบบ SchoolMIS เพื่อตรวจเช็กความครบถ้วน 45 โรงเรียนและเทียบยอดกับรอบล่าสุดก่อนนำเข้า <code>build_data.py</code>
+          </p>
+          <input type="file" id="csvValidatorInput" accept=".csv" style="font-size: 12px; width: 100%; padding: 6px; border: 1px dashed #94a3b8; border-radius: 6px; background: #f8fafc;">
+          <div id="csvValidatorResult" style="margin-top: 8px; font-size: 12px;"></div>
         </div>
 
       </div>

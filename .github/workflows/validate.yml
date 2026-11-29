@@ -1,0 +1,53 @@
+name: DMC Hub Data & Integrity Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate build_data.py and 45-school integrity
+        run: |
+          python build_data.py
+          python -c "
+          import json, re
+          with open('data.js', encoding='utf-8') as f:
+              txt = f.read()
+          m_p = re.search(r'const PERIODS_META = (\[.*?\]);', txt)
+          m_d = re.search(r'const DASHBOARD_DATA = (\[.*\]);', txt, re.S)
+          assert m_p and m_d, 'Missing PERIODS_META or DASHBOARD_DATA in data.js'
+          periods = json.loads(m_p.group(1))
+          schools = json.loads(m_d.group(1))
+          assert len(schools) == 45, f'Expected 45 schools, got {len(schools)}'
+          assert len(periods) >= 5, f'Expected >= 5 periods, got {len(periods)}'
+          print(f'Validated {len(schools)} schools across {len(periods)} periods.')
+          "
+
+      - name: Validate locked GIS coordinates
+        run: |
+          python -c "
+          with open('gis_data.js', encoding='utf-8') as f:
+              gis = f.read()
+          locked = [
+              ('คำเพิ่มพิทยา', '16.9958953', '103.9639129'),
+              ('ท่านผู้หญิงจันทิมาพึ่งบารมี', '16.8710933', '103.9367236'),
+              ('กุดบากพัฒนาศึกษา', '17.0813598', '103.8178787'),
+              ('นิคมน้ำอูนเจริญวิทยา', '17.1794662', '103.7190093'),
+              ('ดงมะไฟวิทยา', '17.2667517', '104.0032448'),
+          ]
+          for name, lat, lng in locked:
+              assert name in gis and lat in gis and lng in gis, f'Locked coordinate mismatch for {name}'
+          print('All 5 locked GIS coordinates verified.')
+          "
