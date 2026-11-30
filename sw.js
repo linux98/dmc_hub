@@ -1,10 +1,11 @@
-const CACHE_NAME = 'dmc-hub-v2';
+const CACHE_NAME = 'dmc-hub-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './features_ext.js',
+  './telemetry.js',
   './data.js',
   './gis_data.js',
   './manifest.json',

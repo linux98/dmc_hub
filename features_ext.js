@@ -547,6 +547,7 @@
     }
     return (h >>> 0) === 1602095853;
   }
+  window.verifyExecutivePasscode = verifyExecutivePasscode;
 
   let currentSpeechContext = 'board';
 
