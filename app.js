@@ -577,12 +577,19 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Modal open
+    // Modal open (protected by Admin PIN gate)
     if (menuSettings && settingsModal) {
       menuSettings.addEventListener('click', (e) => {
         e.preventDefault();
-        setActiveMenu(menuSettings);
-        settingsModal.style.display = 'flex';
+        const openSettings = () => {
+          setActiveMenu(menuSettings);
+          settingsModal.style.display = 'flex';
+        };
+        if (typeof window.openAdminPinGate === 'function') {
+          window.openAdminPinGate(openSettings, 'สำหรับเข้าสู่หน้าตั้งค่าระบบและตรวจสอบไฟล์ DMC');
+        } else {
+          openSettings();
+        }
       });
     }
 

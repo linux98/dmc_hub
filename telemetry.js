@@ -573,7 +573,13 @@
 
     if (!menuBtn || !modal || !authModal) return;
 
-    function openAuth() {
+    let pendingUnlockAction = null;
+    const authDesc = authModal.querySelector('p');
+    const defaultAuthDesc = authDesc ? authDesc.textContent : '';
+
+    function openAuth(onSuccess = null, customDesc = '') {
+      pendingUnlockAction = typeof onSuccess === 'function' ? onSuccess : loadAndShowDashboard;
+      if (authDesc) authDesc.textContent = customDesc || defaultAuthDesc;
       authModal.style.display = 'flex';
       if (pinErrorMsg) pinErrorMsg.style.display = 'none';
       if (pinInput) {
@@ -581,6 +587,7 @@
         setTimeout(() => pinInput.focus(), 100);
       }
     }
+    window.openAdminPinGate = openAuth;
 
     async function loadAndShowDashboard() {
       modal.style.display = 'flex';
@@ -607,7 +614,9 @@
       if (ok) {
         authModal.style.display = 'none';
         if (pinInput) pinInput.value = '';
-        await loadAndShowDashboard();
+        const action = pendingUnlockAction || loadAndShowDashboard;
+        pendingUnlockAction = null;
+        await action();
       } else {
         if (pinErrorMsg) pinErrorMsg.style.display = 'block';
         if (pinInput) { pinInput.value = ''; pinInput.focus(); }
@@ -616,9 +625,9 @@
 
     menuBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      openAuth();
+      openAuth(loadAndShowDashboard);
     });
-    window.openUsageAnalyticsAuthModal = openAuth;
+    window.openUsageAnalyticsAuthModal = () => openAuth(loadAndShowDashboard);
 
     if (btnSubmitPin) btnSubmitPin.addEventListener('click', handlePin);
     if (btnCancelPin) btnCancelPin.addEventListener('click', () => { authModal.style.display = 'none'; });
