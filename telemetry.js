@@ -697,8 +697,51 @@
     }
   }
 
+  function initAdminMenuStealth() {
+    let adminNavUnlocked = false;
+    const adminEls = () => document.querySelectorAll('.admin-only-nav');
+    const trigger = document.getElementById('adminUnlockTrigger');
+    const lockBtn = document.getElementById('btnLockAdminNav');
+
+    function setAdminNavVisible(show) {
+      adminNavUnlocked = show;
+      adminEls().forEach(el => {
+        el.style.display = show ? '' : 'none';
+      });
+    }
+
+    function requestReveal() {
+      if (adminNavUnlocked) {
+        const hdr = document.getElementById('adminNavHeader');
+        if (hdr) hdr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+      if (typeof window.openAdminPinGate === 'function') {
+        window.openAdminPinGate(() => {
+          setAdminNavVisible(true);
+          window.dmcTrack?.('executive_gate', 'admin_menu_revealed');
+        }, 'ยืนยันรหัสผ่านเพื่อแสดงเมนูผู้บริหาร & ผู้ดูแลระบบ (Admin)');
+      }
+    }
+
+    if (trigger) trigger.addEventListener('click', requestReveal);
+    if (lockBtn) {
+      lockBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setAdminNavVisible(false);
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        requestReveal();
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     attachAutoHooks();
     initUsageAnalyticsModal();
+    initAdminMenuStealth();
   });
 })();

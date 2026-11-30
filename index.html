@@ -271,8 +271,13 @@
               <span>ดัชนีสุขภาวะ 45 ร.ร.</span>
             </a>
           </li>
-          <li class="nav-section-title" style="color: #facc15; border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 8px; padding-top: 10px;">ผู้บริหาร &amp; ผู้ดูแลระบบ (Admin)</li>
-          <li class="nav-item" id="menuSpeechGen">
+          <li class="nav-section-title admin-only-nav" id="adminNavHeader" style="display: none; color: #facc15; border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 8px; padding-top: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>ผู้บริหาร &amp; ผู้ดูแลระบบ (Admin)</span>
+              <button id="btnLockAdminNav" type="button" title="ซ่อนเมนู Admin" style="background: rgba(250,204,21,0.15); color: #facc15; border: 1px solid rgba(250,204,21,0.35); border-radius: 4px; font-size: 10px; padding: 1px 6px; cursor: pointer;">ซ่อน</button>
+            </div>
+          </li>
+          <li class="nav-item admin-only-nav" id="menuSpeechGen" style="display: none;">
             <a href="#" title="สคริปต์รายงาน ผอ.เขต 🔒">
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -283,7 +288,7 @@
               <span>สคริปต์รายงาน ผอ. 🔒</span>
             </a>
           </li>
-          <li class="nav-item" id="menuAiCopilot">
+          <li class="nav-item admin-only-nav" id="menuAiCopilot" style="display: none;">
             <a href="#" title="AI Executive Policy Copilot 🔒 (สำหรับผู้บริหาร)">
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -297,7 +302,7 @@
               <span>AI Copilot ผอ. 🔒</span>
             </a>
           </li>
-          <li class="nav-item" id="menuUsageAnalytics">
+          <li class="nav-item admin-only-nav" id="menuUsageAnalytics" style="display: none;">
             <a href="#" title="สถิติการเข้าใช้งานและ Event Log 🔒">
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -309,7 +314,7 @@
               <span>สถิติใช้งาน (Log) 🔒</span>
             </a>
           </li>
-          <li class="nav-item" id="menuSettings">
+          <li class="nav-item admin-only-nav" id="menuSettings" style="display: none;">
             <a href="#" title="ตั้งค่าระบบ 🔒 (สำหรับผู้ดูแลระบบ)">
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -323,9 +328,9 @@
         </ul>
       </div>
 
-      <!-- Bottom Profile Card (Mission BOSS style) -->
+      <!-- Bottom Profile Card (Click or Ctrl+Shift+A to reveal Admin Menu) -->
       <div class="sidebar-bottom">
-        <div class="profile-card">
+        <div class="profile-card" id="adminUnlockTrigger" style="cursor: pointer;" title="คลิกเพื่อปลดล็อกเมนูผู้บริหาร &amp; ผู้ดูแลระบบ (Ctrl+Shift+A)">
           <div class="profile-avatar">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -3090,7 +3095,7 @@
     </div>
   </div>
 
-  <script src="telemetry.js?v=1.5"></script>
+  <script src="telemetry.js?v=1.6"></script>
 
   <!-- PWA Service Worker Registration Script -->
   <script>
