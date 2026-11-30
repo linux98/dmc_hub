@@ -283,18 +283,32 @@
     return { source: 'supabase', rows };
   }
 
+  function formatShortIsp(raw) {
+    if (!raw) return '';
+    let s = String(raw).replace(/^AS\d+\s+/i, '').trim();
+    if (/advanced wireless|ais/i.test(s)) return 'AIS';
+    if (/true\s*(internet|move|online)?/i.test(s)) return 'True';
+    if (/triple\s*t|3bb/i.test(s)) return '3BB';
+    if (/national telecom|tot\b|cat\b/i.test(s)) return 'NT';
+    if (/dtac|total access/i.test(s)) return 'DTAC';
+    s = s.replace(/\s*(company\s*limited|co\.,?\s*ltd\.?|public|pcl\.?)/gi, '').trim();
+    return s.length > 16 ? s.slice(0, 15) + '…' : s;
+  }
+
   function renderUsageDashboard(source, rows) {
     cachedEvents = rows || [];
     const badgeEl = document.getElementById('usageConnBadge');
     if (badgeEl) {
       if (source === 'supabase') {
-        badgeEl.textContent = '🟢 เชื่อมต่อ Supabase (ข้อมูลรวมทุกเครื่อง)';
-        badgeEl.style.background = '#dcfce7';
-        badgeEl.style.color = '#166534';
+        badgeEl.textContent = '🟢 LIVE • เชื่อมต่อ Supabase (ข้อมูลรวมทุกเครื่อง)';
+        badgeEl.style.background = 'rgba(16, 185, 129, 0.16)';
+        badgeEl.style.color = '#34d399';
+        badgeEl.style.border = '1px solid rgba(52, 211, 153, 0.35)';
       } else {
-        badgeEl.textContent = '🟡 Local Preview Mode (แสดง Log ของเครื่องนี้ — ตั้งค่า Supabase เพื่อรวมทุกเครื่อง)';
-        badgeEl.style.background = '#fef3c7';
-        badgeEl.style.color = '#92400e';
+        badgeEl.textContent = '🟡 LOCAL PREVIEW • แสดง Log เครื่องนี้';
+        badgeEl.style.background = 'rgba(245, 158, 11, 0.16)';
+        badgeEl.style.color = '#fbbf24';
+        badgeEl.style.border = '1px solid rgba(251, 191, 36, 0.35)';
       }
     }
 
@@ -324,7 +338,7 @@
     if (kpiSessions) kpiSessions.textContent = uniqueSessions.size.toLocaleString();
     if (kpiTop) kpiTop.textContent = topEntry ? `${topEntry[0]} (${topEntry[1]})` : '-';
 
-    // Charts
+    // Charts (Stock-Ticker / Trading Terminal Dark Theme)
     if (typeof Chart !== 'undefined') {
       const top8 = Object.entries(targetCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
       const ctxMenu = document.getElementById('usageMenuChart');
@@ -337,7 +351,9 @@
             datasets: [{
               label: 'จำนวนครั้ง',
               data: top8.map(x => x[1]),
-              backgroundColor: '#1e40af',
+              backgroundColor: 'rgba(34, 211, 238, 0.85)',
+              borderColor: '#22d3ee',
+              borderWidth: 1,
               borderRadius: 6
             }]
           },
@@ -346,7 +362,17 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
-            scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: { precision: 0, color: '#94a3b8' },
+                grid: { color: 'rgba(148, 163, 184, 0.12)' }
+              },
+              y: {
+                ticks: { color: '#e2e8f0', font: { size: 11 } },
+                grid: { display: false }
+              }
+            }
           }
         });
       }
@@ -361,13 +387,20 @@
             labels: osEntries.map(x => x[0]),
             datasets: [{
               data: osEntries.map(x => x[1]),
-              backgroundColor: ['#1e3a8a', '#0284c7', '#16a34a', '#d97706', '#7c3aed', '#64748b']
+              backgroundColor: ['#22d3ee', '#10b981', '#fbbf24', '#a855f7', '#f43f5e', '#38bdf8'],
+              borderColor: '#0b1120',
+              borderWidth: 2
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 12, color: '#cbd5e1', font: { size: 11 } }
+              }
+            }
           }
         });
       }
@@ -383,23 +416,26 @@
 
     const filtered = cachedEvents.filter(r => filterType === 'ALL' || r.event_type === filterType).slice(0, 100);
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:16px;">ยังไม่มี Event Log ในหมวดนี้</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:16px;">ยังไม่มี Event Log ในหมวดนี้</td></tr>';
       return;
     }
 
     tbody.innerHTML = filtered.map(r => {
       const dt = new Date(r.created_at);
       const timeStr = isNaN(dt.getTime()) ? r.created_at : dt.toLocaleString('th-TH');
-      const geoLabel = [r.ip_address, r.region, r.isp].filter(Boolean).join(' • ') || '-';
+      const shortIsp = formatShortIsp(r.isp);
+      const shortRegion = (r.region || '').replace(/,\s*TH$/i, '');
+      const geoLabel = r.ip_address
+        ? `${r.ip_address}${shortRegion ? ' • ' + shortRegion : ''}${shortIsp ? ' (' + shortIsp + ')' : ''}`
+        : '-';
       return `
-        <tr>
-          <td style="white-space:nowrap; font-size:11.5px;">${escapeHtml(timeStr)}</td>
-          <td><code style="font-size:11px; background:#f1f5f9; padding:2px 6px; border-radius:4px;">${escapeHtml(r.device_id)}</code></td>
-          <td><span class="badge" style="background:#eff6ff; color:#1e40af; font-size:11px;">${escapeHtml(r.event_type)}</span></td>
-          <td style="font-weight:600;">${escapeHtml(r.event_target || '-')}</td>
-          <td style="font-size:11px; color:#334155;">${escapeHtml(geoLabel)}</td>
-          <td style="font-size:11.5px; color:#475569;">${escapeHtml(r.os || '-')} / ${escapeHtml(r.browser || '-')}</td>
-          <td style="font-size:11px; color:#64748b;">${escapeHtml(r.screen || '-')} (${escapeHtml(r.mode || 'web')})</td>
+        <tr style="border-bottom: 1px solid rgba(148,163,184,0.12);">
+          <td style="white-space:nowrap; font-size:11.5px; color:#94a3b8;">${escapeHtml(timeStr)}</td>
+          <td><code style="font-size:11px; background:rgba(34,211,238,0.12); color:#38bdf8; border:1px solid rgba(56,189,248,0.28); padding:2px 7px; border-radius:4px;">${escapeHtml(r.device_id)}</code></td>
+          <td><span style="display:inline-block; background:rgba(16,185,129,0.14); color:#34d399; border:1px solid rgba(52,211,153,0.28); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600;">${escapeHtml(r.event_type)}</span></td>
+          <td style="font-weight:600; color:#f8fafc;">${escapeHtml(r.event_target || '-')}</td>
+          <td style="font-size:11.5px; color:#cbd5e1; white-space:nowrap;">${escapeHtml(geoLabel)}</td>
+          <td style="font-size:11.5px; color:#94a3b8; white-space:nowrap;">${escapeHtml(r.os || '-')} / ${escapeHtml(r.browser || '-')}</td>
         </tr>
       `;
     }).join('');

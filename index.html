@@ -2909,91 +2909,91 @@
     </div>
   </div>
 
-  <!-- Security Gate Modal for Usage Analytics & Event Log -->
-  <div id="usageAuthModal" class="modal-overlay" style="display: none; z-index: 2600;">
-    <div class="modal-card" style="max-width: 390px; text-align: center; padding: 26px;">
+  <!-- Security Gate Modal for Usage Analytics & Event Log (Dark Stock-Terminal Theme) -->
+  <div id="usageAuthModal" class="modal-overlay" style="display: none; z-index: 2600; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px);">
+    <div class="modal-card" style="max-width: 390px; text-align: center; padding: 26px; background: #0b1120; border: 1px solid rgba(34, 211, 238, 0.3); box-shadow: 0 0 30px rgba(34, 211, 238, 0.14);">
       <div style="font-size: 32px; margin-bottom: 8px;">📊🔒</div>
-      <h3 style="margin: 0 0 6px 0; color: #1e3a8a;">ยืนยันรหัสผ่านผู้บริหาร</h3>
-      <p style="font-size: 12.5px; color: #64748b; margin: 0 0 16px 0;">
+      <h3 style="margin: 0 0 6px 0; color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);">ยืนยันรหัสผ่านผู้บริหาร</h3>
+      <p style="font-size: 12.5px; color: #94a3b8; margin: 0 0 16px 0;">
         สำหรับเข้าดูสถิติการเข้าใช้งานและ Event Log รวมทุกอุปกรณ์
       </p>
-      <input type="password" id="usagePinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="width: 160px; text-align: center; font-size: 24px; letter-spacing: 8px; padding: 8px 12px; border: 2px solid #cbd5e1; border-radius: 10px; margin-bottom: 10px;">
-      <div id="usagePinErrorMsg" style="display: none; color: #dc2626; font-size: 12px; font-weight: 600; margin-bottom: 10px;">
+      <input type="password" id="usagePinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="width: 160px; text-align: center; font-size: 24px; letter-spacing: 8px; padding: 8px 12px; background: #0f172a; color: #34d399; border: 1.5px solid rgba(34, 211, 238, 0.45); border-radius: 10px; margin-bottom: 10px; text-shadow: 0 0 8px rgba(52, 211, 153, 0.6);">
+      <div id="usagePinErrorMsg" style="display: none; color: #fb7185; font-size: 12px; font-weight: 600; margin-bottom: 10px;">
         รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
       </div>
       <div style="display: flex; justify-content: center; gap: 10px; margin-top: 8px;">
-        <button id="btnCancelUsagePin" class="btn btn-secondary" style="padding: 8px 16px; border-radius: 8px;">ยกเลิก</button>
-        <button id="btnSubmitUsagePin" class="btn btn-primary" style="padding: 8px 20px; border-radius: 8px; background: #1e3a8a; color: #fff; border: none;">ปลดล็อก</button>
+        <button id="btnCancelUsagePin" class="btn btn-secondary" style="padding: 8px 16px; border-radius: 8px; background: #1e293b; color: #cbd5e1; border: 1px solid #334155;">ยกเลิก</button>
+        <button id="btnSubmitUsagePin" class="btn btn-primary" style="padding: 8px 20px; border-radius: 8px; background: linear-gradient(135deg, #0284c7, #10b981); color: #fff; border: none; font-weight: 700; box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);">ปลดล็อก</button>
       </div>
     </div>
   </div>
 
-  <!-- Usage Analytics & Event Log Dashboard Modal -->
-  <div id="usageAnalyticsModal" class="modal-overlay" style="display: none; z-index: 2550;">
-    <div class="modal-card" style="max-width: 1040px; width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
-      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+  <!-- Usage Analytics & Event Log Dashboard Modal (Dark Stock-Terminal Theme) -->
+  <div id="usageAnalyticsModal" class="modal-overlay" style="display: none; z-index: 2550; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(6px);">
+    <div class="modal-card" style="max-width: 1120px; width: 96%; max-height: 92vh; display: flex; flex-direction: column; background: #0b1120; color: #e2e8f0; border: 1px solid rgba(34, 211, 238, 0.28); box-shadow: 0 0 40px rgba(16, 185, 129, 0.12);">
+      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #0f172a; border-bottom: 1px solid rgba(148, 163, 184, 0.16);">
         <div>
-          <h3 style="margin: 0; color: #1e3a8a;">📊 ศูนย์ติดตามสถิติการใช้งาน &amp; Event Log (Supabase Telemetry)</h3>
-          <span id="usageConnBadge" style="display: inline-block; margin-top: 4px; font-size: 11.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: #fef3c7; color: #92400e;">กำลังโหลด...</span>
+          <h3 style="margin: 0; color: #38bdf8; text-shadow: 0 0 12px rgba(56, 189, 248, 0.45); font-weight: 700;">📊 ศูนย์ติดตามสถิติการใช้งาน &amp; Event Log (Live Telemetry Terminal)</h3>
+          <span id="usageConnBadge" style="display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: rgba(245, 158, 11, 0.16); color: #fbbf24;">กำลังโหลด...</span>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
-          <button id="btnRefreshUsageLogs" class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;">🔄 รีเฟรช</button>
-          <button id="btnExportUsageCsv" class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;">📥 Export CSV</button>
-          <button id="btnCloseUsageModal" class="modal-close-btn">&times;</button>
+          <button id="btnRefreshUsageLogs" class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px; background: #1e293b; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 6px;">🔄 รีเฟรช</button>
+          <button id="btnExportUsageCsv" class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px; background: #1e293b; color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 6px;">📥 Export CSV</button>
+          <button id="btnCloseUsageModal" class="modal-close-btn" style="color: #94a3b8;">&times;</button>
         </div>
       </div>
-      <div class="modal-body" style="overflow-y: auto; display: flex; flex-direction: column; gap: 16px;">
+      <div class="modal-body" style="overflow-y: auto; display: flex; flex-direction: column; gap: 16px; background: #0b1120;">
         <!-- Supabase Connection Settings -->
-        <details style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px;">
-          <summary style="cursor: pointer; font-weight: 700; font-size: 12.5px; color: #1e3a8a;">⚙️ ตั้งค่าการเชื่อมต่อ Supabase (สำหรับรวม Log ทุกเครื่อง)</summary>
+        <details style="background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 8px; padding: 10px 14px;">
+          <summary style="cursor: pointer; font-weight: 700; font-size: 12px; color: #38bdf8;">⚙️ ตั้งค่าการเชื่อมต่อ Supabase (สำหรับรวม Log ทุกเครื่อง)</summary>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 10px;">
-            <input type="text" id="supabaseUrlInput" placeholder="https://xxxx.supabase.co" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;">
-            <input type="password" id="supabaseAnonKeyInput" placeholder="Supabase Anon Key (eyJ...)" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;">
+            <input type="text" id="supabaseUrlInput" placeholder="https://xxxx.supabase.co" style="padding: 7px 10px; background: #020617; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; font-size: 12px;">
+            <input type="password" id="supabaseAnonKeyInput" placeholder="Supabase Anon Key (eyJ...)" style="padding: 7px 10px; background: #020617; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; font-size: 12px;">
           </div>
           <div style="display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap;">
-            <button id="btnSaveSupabaseConfig" class="btn btn-primary" style="font-size: 12px; padding: 5px 14px; background: #1e3a8a; color: #fff; border: none; border-radius: 6px;">บันทึก &amp; เชื่อมต่อ</button>
-            <button id="btnClearSupabaseConfig" class="btn btn-secondary" style="font-size: 12px; padding: 5px 12px; border-radius: 6px;">ล้างค่า</button>
-            <span style="font-size: 11px; color: #64748b;">รันสคริปต์ <code>supabase_schema.sql</code> ใน Supabase SQL Editor ก่อนเชื่อมต่อ</span>
+            <button id="btnSaveSupabaseConfig" class="btn btn-primary" style="font-size: 12px; padding: 5px 14px; background: #0284c7; color: #fff; border: none; border-radius: 6px;">บันทึก &amp; เชื่อมต่อ</button>
+            <button id="btnClearSupabaseConfig" class="btn btn-secondary" style="font-size: 12px; padding: 5px 12px; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;">ล้างค่า</button>
+            <span style="font-size: 11px; color: #94a3b8;">รันสคริปต์ <code style="color:#38bdf8;">supabase_schema.sql</code> ใน Supabase SQL Editor ก่อนเชื่อมต่อ</span>
           </div>
         </details>
 
-        <!-- 4 KPI Cards -->
+        <!-- 4 KPI Cards (Luminous Stock-Ticker Style) -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
-          <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px;">
-            <div style="font-size: 11px; color: #1e40af; font-weight: 600;">เหตุการณ์ทั้งหมด (Events)</div>
-            <div id="usageKpiEvents" style="font-size: 22px; font-weight: 800; color: #1e3a8a;">0</div>
+          <div style="background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 10px; padding: 12px 14px;">
+            <div style="font-size: 11px; color: #94a3b8; font-weight: 600;">เหตุการณ์ทั้งหมด (TOTAL EVENTS)</div>
+            <div id="usageKpiEvents" style="font-size: 24px; font-weight: 800; color: #38bdf8; text-shadow: 0 0 12px rgba(56, 189, 248, 0.55); margin-top: 2px;">0</div>
           </div>
-          <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px;">
-            <div style="font-size: 11px; color: #166534; font-weight: 600;">จำนวนเครื่อง (Unique Devices)</div>
-            <div id="usageKpiDevices" style="font-size: 22px; font-weight: 800; color: #15803d;">0</div>
+          <div style="background: #0f172a; border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 10px; padding: 12px 14px;">
+            <div style="font-size: 11px; color: #94a3b8; font-weight: 600;">จำนวนเครื่อง (UNIQUE DEVICES)</div>
+            <div id="usageKpiDevices" style="font-size: 24px; font-weight: 800; color: #34d399; text-shadow: 0 0 12px rgba(52, 211, 153, 0.55); margin-top: 2px;">0</div>
           </div>
-          <div style="background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 8px; padding: 12px;">
-            <div style="font-size: 11px; color: #6b21a8; font-weight: 600;">จำนวนครั้งเข้าชม (Sessions)</div>
-            <div id="usageKpiSessions" style="font-size: 22px; font-weight: 800; color: #7c3aed;">0</div>
+          <div style="background: #0f172a; border: 1px solid rgba(192, 132, 252, 0.3); border-radius: 10px; padding: 12px 14px;">
+            <div style="font-size: 11px; color: #94a3b8; font-weight: 600;">จำนวนครั้งเข้าชม (SESSIONS)</div>
+            <div id="usageKpiSessions" style="font-size: 24px; font-weight: 800; color: #c084fc; text-shadow: 0 0 12px rgba(192, 132, 252, 0.55); margin-top: 2px;">0</div>
           </div>
-          <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px;">
-            <div style="font-size: 11px; color: #92400e; font-weight: 600;">เมนู/ฟีเจอร์ยอดนิยมอันดับ 1</div>
-            <div id="usageKpiTopAction" style="font-size: 13.5px; font-weight: 700; color: #b45309; margin-top: 4px;">-</div>
+          <div style="background: #0f172a; border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 10px; padding: 12px 14px;">
+            <div style="font-size: 11px; color: #94a3b8; font-weight: 600;">เมนู/ฟีเจอร์ยอดนิยมอันดับ 1</div>
+            <div id="usageKpiTopAction" style="font-size: 13.5px; font-weight: 700; color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.45); margin-top: 6px;">-</div>
           </div>
         </div>
 
-        <!-- 2 Charts -->
+        <!-- 2 Charts (Dark Terminal Cards) -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;">
-          <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #fff;">
-            <div style="font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">📌 เมนูและฟีเจอร์ที่ถูกคลิกสูงสุด (Top 8)</div>
+          <div style="border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 10px; padding: 14px; background: #0f172a;">
+            <div style="font-size: 12.5px; font-weight: 700; color: #e2e8f0; margin-bottom: 8px;">📌 เมนูและฟีเจอร์ที่ถูกคลิกสูงสุด (Top 8)</div>
             <div style="height: 210px; position: relative;"><canvas id="usageMenuChart"></canvas></div>
           </div>
-          <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #fff;">
-            <div style="font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">💻 สัดส่วนระบบปฏิบัติการ &amp; เบราว์เซอร์</div>
+          <div style="border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 10px; padding: 14px; background: #0f172a;">
+            <div style="font-size: 12.5px; font-weight: 700; color: #e2e8f0; margin-bottom: 8px;">💻 สัดส่วนระบบปฏิบัติการ &amp; เบราว์เซอร์</div>
             <div style="height: 210px; position: relative;"><canvas id="usageDeviceChart"></canvas></div>
           </div>
         </div>
 
-        <!-- Event Log Table -->
+        <!-- Event Log Table (Compact 6 Columns, No Horizontal Overflow) -->
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-            <strong style="font-size: 13px; color: #1e293b;">📋 บันทึกเหตุการณ์ล่าสุด (Live Event Log)</strong>
-            <select id="usageEventFilter" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 12px;">
+            <strong style="font-size: 13px; color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.35);">📋 บันทึกเหตุการณ์ล่าสุด (Live Event Log)</strong>
+            <select id="usageEventFilter" style="padding: 5px 10px; border-radius: 6px; background: #0f172a; color: #e2e8f0; border: 1px solid rgba(56, 189, 248, 0.35); font-size: 12px;">
               <option value="ALL">ทุกประเภท Event</option>
               <option value="session_start">session_start (เข้าเว็บ)</option>
               <option value="menu_click">menu_click (คลิกเมนู)</option>
@@ -3005,17 +3005,16 @@
               <option value="executive_gate">executive_gate (โมดูลผู้บริหาร)</option>
             </select>
           </div>
-          <div class="responsive-table-wrapper" style="max-height: 260px; overflow-y: auto;">
-            <table class="dashboard-table" style="font-size: 12px;">
-              <thead>
+          <div class="responsive-table-wrapper" style="max-height: 270px; overflow-y: auto; background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 10px;">
+            <table class="dashboard-table" style="font-size: 12px; background: transparent; color: #e2e8f0;">
+              <thead style="background: #020617;">
                 <tr>
-                  <th>วัน-เวลา</th>
-                  <th>รหัสเครื่อง (Device ID)</th>
-                  <th>ประเภท Event</th>
-                  <th>เป้าหมาย (Target)</th>
-                  <th>IP / พื้นที่ (ISP)</th>
-                  <th>OS / Browser</th>
-                  <th>หน้าจอ (โหมด)</th>
+                  <th style="color: #38bdf8; background: #020617;">วัน-เวลา</th>
+                  <th style="color: #38bdf8; background: #020617;">รหัสเครื่อง</th>
+                  <th style="color: #38bdf8; background: #020617;">ประเภท Event</th>
+                  <th style="color: #38bdf8; background: #020617;">เป้าหมาย (Target)</th>
+                  <th style="color: #38bdf8; background: #020617;">IP / พื้นที่ (ISP)</th>
+                  <th style="color: #38bdf8; background: #020617;">OS / Browser</th>
                 </tr>
               </thead>
               <tbody id="usageLogTableBody"></tbody>
