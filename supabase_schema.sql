@@ -14,8 +14,17 @@ create table if not exists public.dmc_event_logs (
   os text,
   browser text,
   screen text,
-  mode text default 'web'
+  mode text default 'web',
+  ip_address text,
+  region text,
+  isp text
 );
+
+-- If table already exists, ensure IP/Region/ISP columns are added:
+alter table public.dmc_event_logs
+  add column if not exists ip_address text,
+  add column if not exists region text,
+  add column if not exists isp text;
 
 -- Indexes for fast Usage Analytics Dashboard queries
 create index if not exists idx_dmc_event_logs_created_at

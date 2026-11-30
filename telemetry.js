@@ -98,6 +98,62 @@
   const deviceId = getOrCreateId(localStorage, STORAGE_DEV_KEY, 'DEV');
   const sessionId = getOrCreateId(sessionStorage, SESSION_ID_KEY, 'SES');
   const deviceCtx = getDeviceContext();
+  const GEO_CACHE_KEY = 'dmc_geo_cache';
+
+  let geoInfo = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(GEO_CACHE_KEY) || 'null');
+    } catch (_) {
+      return null;
+    }
+  })();
+
+  let geoPromise = null;
+  function resolveGeoOnce() {
+    if (geoInfo && geoInfo.ip_address) return Promise.resolve(geoInfo);
+    if (geoPromise) return geoPromise;
+
+    const fetchWithTimeout = (url, ms = 2500) => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(timer));
+    };
+
+    geoPromise = fetchWithTimeout('https://ipinfo.io/json')
+      .then(r => {
+        if (!r.ok) throw new Error('ipinfo HTTP ' + r.status);
+        return r.json();
+      })
+      .then(d => {
+        if (d && d.ip) {
+          return {
+            ip_address: d.ip,
+            region: [d.region || d.city, d.country].filter(Boolean).join(', '),
+            isp: d.org || ''
+          };
+        }
+        throw new Error('ipinfo invalid');
+      })
+      .catch(() =>
+        fetchWithTimeout('https://get.geojs.io/v1/ip/geo.json')
+          .then(r => r.json())
+          .then(d => ({
+            ip_address: d.ip || '',
+            region: [d.region || d.city, d.country_code].filter(Boolean).join(', '),
+            isp: d.organization_name || d.organization || ''
+          }))
+          .catch(() => ({ ip_address: '', region: '', isp: '' }))
+      )
+      .then(info => {
+        geoInfo = info;
+        try {
+          if (info.ip_address) sessionStorage.setItem(GEO_CACHE_KEY, JSON.stringify(info));
+        } catch (_) {}
+        return info;
+      });
+
+    return geoPromise;
+  }
 
   function saveToLocalBuffer(entry) {
     try {
@@ -119,7 +175,10 @@
       os: deviceCtx.os,
       browser: deviceCtx.browser,
       screen: deviceCtx.screen,
-      mode: deviceCtx.mode
+      mode: deviceCtx.mode,
+      ip_address: geoInfo?.ip_address || '',
+      region: geoInfo?.region || '',
+      isp: geoInfo?.isp || ''
     };
 
     saveToLocalBuffer(entry);
@@ -141,7 +200,9 @@
   // 3. AUTOMATIC NON-INTRUSIVE GLOBAL HOOKS
   // =========================================================================
   function attachAutoHooks() {
-    window.dmcTrack('session_start', 'index.html', { referrer: document.referrer ? 'external' : 'direct' });
+    resolveGeoOnce().finally(() => {
+      window.dmcTrack('session_start', 'index.html', { referrer: document.referrer ? 'external' : 'direct' });
+    });
 
     // Menu navigation clicks
     document.querySelectorAll('.nav-item').forEach(item => {
@@ -322,19 +383,21 @@
 
     const filtered = cachedEvents.filter(r => filterType === 'ALL' || r.event_type === filterType).slice(0, 100);
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">ยังไม่มี Event Log ในหมวดนี้</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:16px;">ยังไม่มี Event Log ในหมวดนี้</td></tr>';
       return;
     }
 
     tbody.innerHTML = filtered.map(r => {
       const dt = new Date(r.created_at);
       const timeStr = isNaN(dt.getTime()) ? r.created_at : dt.toLocaleString('th-TH');
+      const geoLabel = [r.ip_address, r.region, r.isp].filter(Boolean).join(' • ') || '-';
       return `
         <tr>
           <td style="white-space:nowrap; font-size:11.5px;">${escapeHtml(timeStr)}</td>
           <td><code style="font-size:11px; background:#f1f5f9; padding:2px 6px; border-radius:4px;">${escapeHtml(r.device_id)}</code></td>
           <td><span class="badge" style="background:#eff6ff; color:#1e40af; font-size:11px;">${escapeHtml(r.event_type)}</span></td>
           <td style="font-weight:600;">${escapeHtml(r.event_target || '-')}</td>
+          <td style="font-size:11px; color:#334155;">${escapeHtml(geoLabel)}</td>
           <td style="font-size:11.5px; color:#475569;">${escapeHtml(r.os || '-')} / ${escapeHtml(r.browser || '-')}</td>
           <td style="font-size:11px; color:#64748b;">${escapeHtml(r.screen || '-')} (${escapeHtml(r.mode || 'web')})</td>
         </tr>
@@ -445,7 +508,7 @@
 
     if (btnExportCsv) {
       btnExportCsv.addEventListener('click', () => {
-        const header = ['created_at', 'device_id', 'session_id', 'event_type', 'event_target', 'os', 'browser', 'screen', 'mode'];
+        const header = ['created_at', 'device_id', 'session_id', 'event_type', 'event_target', 'ip_address', 'region', 'isp', 'os', 'browser', 'screen', 'mode'];
         const csvRows = [header.join(',')].concat(
           cachedEvents.map(r => header.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
         );
