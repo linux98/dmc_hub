@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dmc-hub-v7';
+const CACHE_NAME = 'dmc-hub-v8';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
