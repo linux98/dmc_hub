@@ -301,14 +301,14 @@
     if (badgeEl) {
       if (source === 'supabase') {
         badgeEl.textContent = '🟢 LIVE • เชื่อมต่อ Supabase (ข้อมูลรวมทุกเครื่อง)';
-        badgeEl.style.background = 'rgba(16, 185, 129, 0.16)';
-        badgeEl.style.color = '#34d399';
-        badgeEl.style.border = '1px solid rgba(52, 211, 153, 0.35)';
+        badgeEl.style.background = 'rgba(14, 203, 129, 0.14)';
+        badgeEl.style.color = '#0ecb81';
+        badgeEl.style.border = '1px solid rgba(14, 203, 129, 0.35)';
       } else {
         badgeEl.textContent = '🟡 LOCAL PREVIEW • แสดง Log เครื่องนี้';
-        badgeEl.style.background = 'rgba(245, 158, 11, 0.16)';
-        badgeEl.style.color = '#fbbf24';
-        badgeEl.style.border = '1px solid rgba(251, 191, 36, 0.35)';
+        badgeEl.style.background = 'rgba(246, 70, 93, 0.14)';
+        badgeEl.style.color = '#f6465d';
+        badgeEl.style.border = '1px solid rgba(246, 70, 93, 0.35)';
       }
     }
 
@@ -351,10 +351,8 @@
             datasets: [{
               label: 'จำนวนครั้ง',
               data: top8.map(x => x[1]),
-              backgroundColor: 'rgba(34, 211, 238, 0.85)',
-              borderColor: '#22d3ee',
-              borderWidth: 1,
-              borderRadius: 6
+              backgroundColor: top8.map((_, i) => i === 0 ? '#4361ee' : (i % 2 === 1 ? '#0ecb81' : '#f6465d')),
+              borderRadius: 4
             }]
           },
           options: {
@@ -365,11 +363,11 @@
             scales: {
               x: {
                 beginAtZero: true,
-                ticks: { precision: 0, color: '#94a3b8' },
-                grid: { color: 'rgba(148, 163, 184, 0.12)' }
+                ticks: { precision: 0, color: '#7c849b' },
+                grid: { color: 'rgba(255, 255, 255, 0.05)' }
               },
               y: {
-                ticks: { color: '#e2e8f0', font: { size: 11 } },
+                ticks: { color: '#b8bfcf', font: { size: 11 } },
                 grid: { display: false }
               }
             }
@@ -387,8 +385,8 @@
             labels: osEntries.map(x => x[0]),
             datasets: [{
               data: osEntries.map(x => x[1]),
-              backgroundColor: ['#22d3ee', '#10b981', '#fbbf24', '#a855f7', '#f43f5e', '#38bdf8'],
-              borderColor: '#0b1120',
+              backgroundColor: ['#4361ee', '#0ecb81', '#f6465d', '#8b5cf6', '#f59e0b', '#38bdf8'],
+              borderColor: '#2a2d3d',
               borderWidth: 2
             }]
           },
@@ -398,7 +396,7 @@
             plugins: {
               legend: {
                 position: 'bottom',
-                labels: { boxWidth: 12, color: '#cbd5e1', font: { size: 11 } }
+                labels: { boxWidth: 12, color: '#b8bfcf', font: { size: 11 } }
               }
             }
           }
@@ -428,14 +426,16 @@
       const geoLabel = r.ip_address
         ? `${r.ip_address}${shortRegion ? ' • ' + shortRegion : ''}${shortIsp ? ' (' + shortIsp + ')' : ''}`
         : '-';
+      const isAlertEvent = r.event_type === 'executive_gate' || r.event_type === 'csv_validate';
+      const badgeColor = isAlertEvent ? '#f6465d' : '#0ecb81';
       return `
-        <tr style="border-bottom: 1px solid rgba(148,163,184,0.12);">
-          <td style="white-space:nowrap; font-size:11.5px; color:#94a3b8;">${escapeHtml(timeStr)}</td>
-          <td><code style="font-size:11px; background:rgba(34,211,238,0.12); color:#38bdf8; border:1px solid rgba(56,189,248,0.28); padding:2px 7px; border-radius:4px;">${escapeHtml(r.device_id)}</code></td>
-          <td><span style="display:inline-block; background:rgba(16,185,129,0.14); color:#34d399; border:1px solid rgba(52,211,153,0.28); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600;">${escapeHtml(r.event_type)}</span></td>
-          <td style="font-weight:600; color:#f8fafc;">${escapeHtml(r.event_target || '-')}</td>
-          <td style="font-size:11.5px; color:#cbd5e1; white-space:nowrap;">${escapeHtml(geoLabel)}</td>
-          <td style="font-size:11.5px; color:#94a3b8; white-space:nowrap;">${escapeHtml(r.os || '-')} / ${escapeHtml(r.browser || '-')}</td>
+        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+          <td style="white-space:nowrap; font-size:11.5px; color:#7c849b;">${escapeHtml(timeStr)}</td>
+          <td><code style="font-size:11px; background:rgba(67,97,238,0.18); color:#818cf8; border:1px solid rgba(67,97,238,0.35); padding:2px 7px; border-radius:4px;">${escapeHtml(r.device_id)}</code></td>
+          <td><span style="display:inline-block; color:${badgeColor}; font-size:11.5px; font-weight:700;">${escapeHtml(r.event_type)}</span></td>
+          <td style="font-weight:600; color:#ffffff;">${escapeHtml(r.event_target || '-')}</td>
+          <td style="font-size:11.5px; color:#b8bfcf; white-space:nowrap;">${escapeHtml(geoLabel)}</td>
+          <td style="font-size:11.5px; color:#7c849b; white-space:nowrap;">${escapeHtml(r.os || '-')} / ${escapeHtml(r.browser || '-')}</td>
         </tr>
       `;
     }).join('');
