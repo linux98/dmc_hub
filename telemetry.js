@@ -303,14 +303,14 @@
     if (badgeEl) {
       if (source === 'supabase') {
         badgeEl.textContent = '🟢 LIVE • เชื่อมต่อ Supabase (ข้อมูลรวมทุกเครื่อง)';
-        badgeEl.style.background = 'rgba(26, 210, 166, 0.16)';
-        badgeEl.style.color = '#1ad2a6';
-        badgeEl.style.border = '1px solid rgba(26, 210, 166, 0.35)';
+        badgeEl.style.background = '#dcfce7';
+        badgeEl.style.color = '#166534';
+        badgeEl.style.border = '1px solid #86efac';
       } else {
         badgeEl.textContent = '🟡 LOCAL PREVIEW • แสดง Log เครื่องนี้';
-        badgeEl.style.background = 'rgba(245, 158, 11, 0.16)';
-        badgeEl.style.color = '#f59e0b';
-        badgeEl.style.border = '1px solid rgba(245, 158, 11, 0.35)';
+        badgeEl.style.background = '#fef3c7';
+        badgeEl.style.color = '#92400e';
+        badgeEl.style.border = '1px solid #fde68a';
       }
     }
 
@@ -369,16 +369,16 @@
         const sparkData = sparkLabels.map(k => buckets[k]);
         const c2d = ctxSpark.getContext('2d');
         const grad = c2d.createLinearGradient(0, 0, 0, 84);
-        grad.addColorStop(0, 'rgba(96, 136, 248, 0.45)');
-        grad.addColorStop(1, 'rgba(96, 136, 248, 0.0)');
+        grad.addColorStop(0, 'rgba(30, 64, 175, 0.32)');
+        grad.addColorStop(1, 'rgba(30, 64, 175, 0.0)');
         usageSparkChart = new Chart(ctxSpark, {
           type: 'line',
           data: {
             labels: sparkLabels.length ? sparkLabels : ['00:00'],
             datasets: [{
               data: sparkData.length ? sparkData : [0],
-              borderColor: '#6088f8',
-              borderWidth: 2,
+              borderColor: '#1e40af',
+              borderWidth: 2.2,
               backgroundColor: grad,
               fill: true,
               tension: 0.35,
@@ -413,7 +413,7 @@
             labels: osEntries.map(x => x[0]),
             datasets: [{
               data: osEntries.map(x => x[1]),
-              backgroundColor: ['#6088f8', '#f59e0b', '#1ad2a6', '#8b5cf6', '#ef5350'],
+              backgroundColor: ['#10233f', '#c59b27', '#1e40af', '#0284c7', '#16a34a'],
               borderWidth: 0
             }]
           },
@@ -438,7 +438,7 @@
             datasets: [{
               label: 'จำนวนครั้ง',
               data: top8.map(x => x[1]),
-              backgroundColor: top8.map((_, i) => i === 0 ? '#6088f8' : (i % 2 === 1 ? '#1ad2a6' : '#8b5cf6')),
+              backgroundColor: top8.map((_, i) => i === 0 ? '#10233f' : (i % 2 === 1 ? '#1e40af' : '#c59b27')),
               borderRadius: 5
             }]
           },
@@ -450,11 +450,11 @@
             scales: {
               x: {
                 beginAtZero: true,
-                ticks: { precision: 0, color: '#6e7b99', font: { size: 10.5 } },
-                grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                ticks: { precision: 0, color: '#64748b', font: { size: 10.5 } },
+                grid: { color: '#f1f5f9' }
               },
               y: {
-                ticks: { color: '#b8bfcf', font: { size: 11 } },
+                ticks: { color: '#1e293b', font: { size: 11 } },
                 grid: { display: false }
               }
             }
@@ -463,25 +463,26 @@
       }
     }
 
-    // 4. Bottom-Right 4 Stacked Device Cards (Bitcoin/Tether/ARK/JBS style)
+    // 4. Bottom-Right 4 Stacked Device Cards (Indigo-Gold-Blue Official Theme)
     const stackEl = document.getElementById('usageDeviceCardsStack');
     if (stackEl) {
       const top4Devices = Object.values(deviceStats).sort((a, b) => b.count - a.count).slice(0, 4);
-      const iconColors = ['#f59e0b', '#1ad2a6', '#6088f8', '#ef5350'];
+      const iconBgColors = ['#10233f', '#c59b27', '#1e40af', '#0284c7'];
+      const iconTextColors = ['#facc15', '#10233f', '#ffffff', '#ffffff'];
       stackEl.innerHTML = top4Devices.map((d, idx) => `
-        <div style="background: #111726; border: 1px solid #232d45; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid ${iconBgColors[idx % 4]}; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(16,35,63,0.04);">
           <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-            <div style="width: 34px; height: 34px; border-radius: 50%; background: ${iconColors[idx % 4]}; color: #111726; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;">${escapeHtml(d.os.slice(0, 2).toUpperCase())}</div>
+            <div style="width: 34px; height: 34px; border-radius: 50%; background: ${iconBgColors[idx % 4]}; color: ${iconTextColors[idx % 4]}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;">${escapeHtml(d.os.slice(0, 2).toUpperCase())}</div>
             <div style="min-width: 0;">
-              <div style="font-size: 13px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(d.id)}</div>
-              <div style="font-size: 11px; color: #6e7b99;">${escapeHtml(d.region)} • ${escapeHtml(d.isp)}</div>
+              <div style="font-size: 13px; font-weight: 700; color: #10233f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(d.id)}</div>
+              <div style="font-size: 11px; color: #64748b;">${escapeHtml(d.region)} • ${escapeHtml(d.isp)}</div>
             </div>
           </div>
           <div style="text-align: right; flex-shrink: 0;">
-            <span style="background: #1c2438; color: #b8bfcf; border: 1px solid #2a3550; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;">${d.count} Events</span>
+            <span style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;">${d.count} Events</span>
           </div>
         </div>
-      `).join('') || '<div style="color:#6e7b99; font-size:12px; padding:12px;">ยังไม่มีข้อมูลอุปกรณ์</div>';
+      `).join('') || '<div style="color:#64748b; font-size:12px; padding:12px;">ยังไม่มีข้อมูลอุปกรณ์</div>';
     }
 
     renderUsageTable();
@@ -531,21 +532,21 @@
       else if (r.event_type === 'csv_validate' || r.event_type === 'school_filter') { statusLabel = 'Verified'; statusBg = '#f59e0b'; }
 
       return `
-        <tr style="border-bottom: 1px solid #1d263b;">
+        <tr style="border-bottom: 1px solid #f1f5f9;">
           <td>
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 28px; height: 28px; border-radius: 50%; background: ${ico.bg}; color: #111726; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0;">${ico.ch}</div>
+              <div style="width: 28px; height: 28px; border-radius: 50%; background: ${ico.bg}; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0;">${ico.ch}</div>
               <div>
-                <div style="font-weight: 700; color: #ffffff; font-size: 12px;">${escapeHtml(r.event_target || r.event_type)}</div>
-                <div style="font-size: 10.5px; color: #6e7b99;">${escapeHtml(r.event_type)} • ${escapeHtml(r.os || '-')}</div>
+                <div style="font-weight: 700; color: #10233f; font-size: 12px;">${escapeHtml(r.event_target || r.event_type)}</div>
+                <div style="font-size: 10.5px; color: #64748b;">${escapeHtml(r.event_type)} • ${escapeHtml(r.os || '-')}</div>
               </div>
             </div>
           </td>
-          <td style="font-size: 11.5px; color: #8e9bb7; font-family: monospace;">#${escapeHtml(r.device_id)}</td>
-          <td style="font-size: 11.5px; color: #b8bfcf; white-space: nowrap;">${escapeHtml(geoLabel)}</td>
-          <td style="font-size: 11.5px; color: #8e9bb7; white-space: nowrap;">🕒 ${escapeHtml(timeStr)}</td>
-          <td><span style="display: inline-block; background: ${statusBg}; color: #ffffff; padding: 2px 10px; border-radius: 4px; font-size: 10.5px; font-weight: 700;">${statusLabel}</span></td>
-          <td style="font-size: 11.5px; color: #ffffff; font-weight: 600; text-align: right; white-space: nowrap;">${escapeHtml(shortIsp)}</td>
+          <td style="font-size: 11.5px; color: #1e40af; font-family: monospace; font-weight: 600;">#${escapeHtml(r.device_id)}</td>
+          <td style="font-size: 11.5px; color: #334155; white-space: nowrap;">${escapeHtml(geoLabel)}</td>
+          <td style="font-size: 11.5px; color: #64748b; white-space: nowrap;">🕒 ${escapeHtml(timeStr)}</td>
+          <td><span style="display: inline-block; background: ${statusBg}; color: #ffffff; padding: 2px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700;">${statusLabel}</span></td>
+          <td style="font-size: 11.5px; color: #10233f; font-weight: 700; text-align: right; white-space: nowrap;">${escapeHtml(shortIsp)}</td>
         </tr>
       `;
     }).join('');
