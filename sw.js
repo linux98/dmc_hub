@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dmc-hub-v3';
+const CACHE_NAME = 'dmc-hub-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -42,9 +42,23 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Stale-while-revalidate strategy for same-origin assets
   if (event.request.method !== 'GET') return;
 
+  // Network-first for HTML navigation so UI updates appear immediately
+  if (event.request.mode === 'navigate' || event.request.url.endsWith('index.html')) {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return networkResponse;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Stale-while-revalidate strategy for static assets
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request).then((networkResponse) => {
