@@ -295,20 +295,22 @@
     return s.length > 16 ? s.slice(0, 15) + '…' : s;
   }
 
+  let usageSparkChart = null;
+
   function renderUsageDashboard(source, rows) {
     cachedEvents = rows || [];
     const badgeEl = document.getElementById('usageConnBadge');
     if (badgeEl) {
       if (source === 'supabase') {
         badgeEl.textContent = '🟢 LIVE • เชื่อมต่อ Supabase (ข้อมูลรวมทุกเครื่อง)';
-        badgeEl.style.background = 'rgba(14, 203, 129, 0.14)';
-        badgeEl.style.color = '#0ecb81';
-        badgeEl.style.border = '1px solid rgba(14, 203, 129, 0.35)';
+        badgeEl.style.background = 'rgba(26, 210, 166, 0.16)';
+        badgeEl.style.color = '#1ad2a6';
+        badgeEl.style.border = '1px solid rgba(26, 210, 166, 0.35)';
       } else {
         badgeEl.textContent = '🟡 LOCAL PREVIEW • แสดง Log เครื่องนี้';
-        badgeEl.style.background = 'rgba(246, 70, 93, 0.14)';
-        badgeEl.style.color = '#f6465d';
-        badgeEl.style.border = '1px solid rgba(246, 70, 93, 0.35)';
+        badgeEl.style.background = 'rgba(245, 158, 11, 0.16)';
+        badgeEl.style.color = '#f59e0b';
+        badgeEl.style.border = '1px solid rgba(245, 158, 11, 0.35)';
       }
     }
 
@@ -317,6 +319,7 @@
 
     const targetCounts = {};
     const osCounts = {};
+    const deviceStats = {};
     cachedEvents.forEach(r => {
       const key = r.event_type === 'menu_click'
         ? (r.event_detail?.label || r.event_target || 'menu')
@@ -324,6 +327,18 @@
       targetCounts[key] = (targetCounts[key] || 0) + 1;
       const osKey = `${r.os || 'Other'} (${r.browser || 'Other'})`;
       osCounts[osKey] = (osCounts[osKey] || 0) + 1;
+
+      if (!deviceStats[r.device_id]) {
+        deviceStats[r.device_id] = {
+          id: r.device_id,
+          count: 0,
+          os: r.os || 'Other',
+          browser: r.browser || 'Other',
+          region: (r.region || '').replace(/,\s*TH$/i, '') || 'Thailand',
+          isp: formatShortIsp(r.isp) || 'Direct'
+        };
+      }
+      deviceStats[r.device_id].count += 1;
     });
 
     const topEntry = Object.entries(targetCounts).sort((a, b) => b[1] - a[1])[0];
@@ -338,8 +353,80 @@
     if (kpiSessions) kpiSessions.textContent = uniqueSessions.size.toLocaleString();
     if (kpiTop) kpiTop.textContent = topEntry ? `${topEntry[0]} (${topEntry[1]})` : '-';
 
-    // Charts (Stock-Ticker / Trading Terminal Dark Theme)
+    // Charts (Crypto Admin Dark Navy Theme)
     if (typeof Chart !== 'undefined') {
+      // 1. Top-Left Spark Area Chart (Highest Volume style)
+      const ctxSpark = document.getElementById('usageSparkChart');
+      if (ctxSpark) {
+        if (usageSparkChart) usageSparkChart.destroy();
+        const buckets = {};
+        cachedEvents.slice().reverse().forEach(r => {
+          const d = new Date(r.created_at);
+          const lbl = isNaN(d.getTime()) ? 'now' : `${String(d.getHours()).padStart(2, '0')}:${String(Math.floor(d.getMinutes() / 10) * 10).padStart(2, '0')}`;
+          buckets[lbl] = (buckets[lbl] || 0) + 1;
+        });
+        const sparkLabels = Object.keys(buckets).slice(-12);
+        const sparkData = sparkLabels.map(k => buckets[k]);
+        const c2d = ctxSpark.getContext('2d');
+        const grad = c2d.createLinearGradient(0, 0, 0, 84);
+        grad.addColorStop(0, 'rgba(96, 136, 248, 0.45)');
+        grad.addColorStop(1, 'rgba(96, 136, 248, 0.0)');
+        usageSparkChart = new Chart(ctxSpark, {
+          type: 'line',
+          data: {
+            labels: sparkLabels.length ? sparkLabels : ['00:00'],
+            datasets: [{
+              data: sparkData.length ? sparkData : [0],
+              borderColor: '#6088f8',
+              borderWidth: 2,
+              backgroundColor: grad,
+              fill: true,
+              tension: 0.35,
+              pointRadius: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { enabled: true } },
+            scales: {
+              x: { display: false },
+              y: { display: false, beginAtZero: true }
+            }
+          }
+        });
+      }
+
+      // 2. Top-Right Ring Gauge (Balance Ring style)
+      const osEntries = Object.entries(osCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const totalOs = osEntries.reduce((s, x) => s + x[1], 0) || 1;
+      const topPct = osEntries.length ? Math.round((osEntries[0][1] / totalOs) * 100) : 100;
+      const ringTxt = document.getElementById('usageRingCenterText');
+      if (ringTxt) ringTxt.textContent = `${topPct}%`;
+
+      const ctxDev = document.getElementById('usageDeviceChart');
+      if (ctxDev) {
+        if (usageDeviceChart) usageDeviceChart.destroy();
+        usageDeviceChart = new Chart(ctxDev, {
+          type: 'doughnut',
+          data: {
+            labels: osEntries.map(x => x[0]),
+            datasets: [{
+              data: osEntries.map(x => x[1]),
+              backgroundColor: ['#6088f8', '#f59e0b', '#1ad2a6', '#8b5cf6', '#ef5350'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            cutout: '76%',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // 3. Bottom-Left Top 8 Features Bar Chart
       const top8 = Object.entries(targetCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
       const ctxMenu = document.getElementById('usageMenuChart');
       if (ctxMenu) {
@@ -351,8 +438,8 @@
             datasets: [{
               label: 'จำนวนครั้ง',
               data: top8.map(x => x[1]),
-              backgroundColor: top8.map((_, i) => i === 0 ? '#4361ee' : (i % 2 === 1 ? '#0ecb81' : '#f6465d')),
-              borderRadius: 4
+              backgroundColor: top8.map((_, i) => i === 0 ? '#6088f8' : (i % 2 === 1 ? '#1ad2a6' : '#8b5cf6')),
+              borderRadius: 5
             }]
           },
           options: {
@@ -363,7 +450,7 @@
             scales: {
               x: {
                 beginAtZero: true,
-                ticks: { precision: 0, color: '#7c849b' },
+                ticks: { precision: 0, color: '#6e7b99', font: { size: 10.5 } },
                 grid: { color: 'rgba(255, 255, 255, 0.05)' }
               },
               y: {
@@ -374,34 +461,27 @@
           }
         });
       }
+    }
 
-      const osEntries = Object.entries(osCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
-      const ctxDev = document.getElementById('usageDeviceChart');
-      if (ctxDev) {
-        if (usageDeviceChart) usageDeviceChart.destroy();
-        usageDeviceChart = new Chart(ctxDev, {
-          type: 'doughnut',
-          data: {
-            labels: osEntries.map(x => x[0]),
-            datasets: [{
-              data: osEntries.map(x => x[1]),
-              backgroundColor: ['#4361ee', '#0ecb81', '#f6465d', '#8b5cf6', '#f59e0b', '#38bdf8'],
-              borderColor: '#2a2d3d',
-              borderWidth: 2
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                position: 'bottom',
-                labels: { boxWidth: 12, color: '#b8bfcf', font: { size: 11 } }
-              }
-            }
-          }
-        });
-      }
+    // 4. Bottom-Right 4 Stacked Device Cards (Bitcoin/Tether/ARK/JBS style)
+    const stackEl = document.getElementById('usageDeviceCardsStack');
+    if (stackEl) {
+      const top4Devices = Object.values(deviceStats).sort((a, b) => b.count - a.count).slice(0, 4);
+      const iconColors = ['#f59e0b', '#1ad2a6', '#6088f8', '#ef5350'];
+      stackEl.innerHTML = top4Devices.map((d, idx) => `
+        <div style="background: #111726; border: 1px solid #232d45; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+            <div style="width: 34px; height: 34px; border-radius: 50%; background: ${iconColors[idx % 4]}; color: #111726; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;">${escapeHtml(d.os.slice(0, 2).toUpperCase())}</div>
+            <div style="min-width: 0;">
+              <div style="font-size: 13px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(d.id)}</div>
+              <div style="font-size: 11px; color: #6e7b99;">${escapeHtml(d.region)} • ${escapeHtml(d.isp)}</div>
+            </div>
+          </div>
+          <div style="text-align: right; flex-shrink: 0;">
+            <span style="background: #1c2438; color: #b8bfcf; border: 1px solid #2a3550; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;">${d.count} Events</span>
+          </div>
+        </div>
+      `).join('') || '<div style="color:#6e7b99; font-size:12px; padding:12px;">ยังไม่มีข้อมูลอุปกรณ์</div>';
     }
 
     renderUsageTable();
@@ -410,32 +490,62 @@
   function renderUsageTable() {
     const tbody = document.getElementById('usageLogTableBody');
     const filterType = document.getElementById('usageEventFilter')?.value || 'ALL';
+    const searchQ = (document.getElementById('usageSearchInput')?.value || '').trim().toLowerCase();
     if (!tbody) return;
 
-    const filtered = cachedEvents.filter(r => filterType === 'ALL' || r.event_type === filterType).slice(0, 100);
+    const filtered = cachedEvents.filter(r => {
+      const matchType = filterType === 'ALL' || r.event_type === filterType;
+      if (!matchType) return false;
+      if (!searchQ) return true;
+      const hay = `${r.event_target || ''} ${r.device_id || ''} ${r.ip_address || ''} ${r.region || ''} ${r.isp || ''}`.toLowerCase();
+      return hay.includes(searchQ);
+    }).slice(0, 100);
+
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:16px;">ยังไม่มี Event Log ในหมวดนี้</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#6e7b99; padding:18px;">ยังไม่มี Event Log ที่ตรงเงื่อนไข</td></tr>';
       return;
     }
+
+    const iconMap = {
+      session_start: { bg: '#f59e0b', ch: '⚡' },
+      menu_click: { bg: '#1ad2a6', ch: '☰' },
+      gis_action: { bg: '#6088f8', ch: '🗺' },
+      export_excel: { bg: '#1ad2a6', ch: '↓' },
+      print_pdf: { bg: '#8b5cf6', ch: '⎙' },
+      csv_validate: { bg: '#f59e0b', ch: '✓' },
+      executive_gate: { bg: '#ef5350', ch: '🔒' },
+      school_filter: { bg: '#6088f8', ch: '🏫' }
+    };
 
     tbody.innerHTML = filtered.map(r => {
       const dt = new Date(r.created_at);
       const timeStr = isNaN(dt.getTime()) ? r.created_at : dt.toLocaleString('th-TH');
-      const shortIsp = formatShortIsp(r.isp);
+      const shortIsp = formatShortIsp(r.isp) || '-';
       const shortRegion = (r.region || '').replace(/,\s*TH$/i, '');
-      const geoLabel = r.ip_address
-        ? `${r.ip_address}${shortRegion ? ' • ' + shortRegion : ''}${shortIsp ? ' (' + shortIsp + ')' : ''}`
-        : '-';
-      const isAlertEvent = r.event_type === 'executive_gate' || r.event_type === 'csv_validate';
-      const badgeColor = isAlertEvent ? '#f6465d' : '#0ecb81';
+      const geoLabel = r.ip_address ? `${r.ip_address}${shortRegion ? ' • ' + shortRegion : ''}` : '-';
+      const ico = iconMap[r.event_type] || { bg: '#6088f8', ch: '•' };
+
+      let statusLabel = 'Completed';
+      let statusBg = '#1ad2a6';
+      if (r.event_type === 'executive_gate') { statusLabel = 'Security'; statusBg = '#ef5350'; }
+      else if (r.event_type === 'csv_validate' || r.event_type === 'school_filter') { statusLabel = 'Verified'; statusBg = '#f59e0b'; }
+
       return `
-        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
-          <td style="white-space:nowrap; font-size:11.5px; color:#7c849b;">${escapeHtml(timeStr)}</td>
-          <td><code style="font-size:11px; background:rgba(67,97,238,0.18); color:#818cf8; border:1px solid rgba(67,97,238,0.35); padding:2px 7px; border-radius:4px;">${escapeHtml(r.device_id)}</code></td>
-          <td><span style="display:inline-block; color:${badgeColor}; font-size:11.5px; font-weight:700;">${escapeHtml(r.event_type)}</span></td>
-          <td style="font-weight:600; color:#ffffff;">${escapeHtml(r.event_target || '-')}</td>
-          <td style="font-size:11.5px; color:#b8bfcf; white-space:nowrap;">${escapeHtml(geoLabel)}</td>
-          <td style="font-size:11.5px; color:#7c849b; white-space:nowrap;">${escapeHtml(r.os || '-')} / ${escapeHtml(r.browser || '-')}</td>
+        <tr style="border-bottom: 1px solid #1d263b;">
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="width: 28px; height: 28px; border-radius: 50%; background: ${ico.bg}; color: #111726; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0;">${ico.ch}</div>
+              <div>
+                <div style="font-weight: 700; color: #ffffff; font-size: 12px;">${escapeHtml(r.event_target || r.event_type)}</div>
+                <div style="font-size: 10.5px; color: #6e7b99;">${escapeHtml(r.event_type)} • ${escapeHtml(r.os || '-')}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size: 11.5px; color: #8e9bb7; font-family: monospace;">#${escapeHtml(r.device_id)}</td>
+          <td style="font-size: 11.5px; color: #b8bfcf; white-space: nowrap;">${escapeHtml(geoLabel)}</td>
+          <td style="font-size: 11.5px; color: #8e9bb7; white-space: nowrap;">🕒 ${escapeHtml(timeStr)}</td>
+          <td><span style="display: inline-block; background: ${statusBg}; color: #ffffff; padding: 2px 10px; border-radius: 4px; font-size: 10.5px; font-weight: 700;">${statusLabel}</span></td>
+          <td style="font-size: 11.5px; color: #ffffff; font-weight: 600; text-align: right; white-space: nowrap;">${escapeHtml(shortIsp)}</td>
         </tr>
       `;
     }).join('');
@@ -519,6 +629,22 @@
     if (btnClose) btnClose.addEventListener('click', () => { modal.style.display = 'none'; });
     if (btnRefresh) btnRefresh.addEventListener('click', loadAndShowDashboard);
     if (filterSel) filterSel.addEventListener('change', renderUsageTable);
+
+    const searchInp = document.getElementById('usageSearchInput');
+    const searchBtn = document.getElementById('btnUsageSearch');
+    if (searchInp) searchInp.addEventListener('input', renderUsageTable);
+    if (searchBtn) searchBtn.addEventListener('click', renderUsageTable);
+
+    const cfgDrawer = document.getElementById('supaCfgDrawer');
+    const btnToggleDrawer = document.getElementById('btnToggleSupaCfgDrawer');
+    const btnQuickCfg = document.getElementById('btnQuickCfgUsage');
+    const btnQuickRef = document.getElementById('btnQuickRefreshUsage');
+    const toggleDrawer = () => {
+      if (cfgDrawer) cfgDrawer.style.display = cfgDrawer.style.display === 'none' ? 'block' : 'none';
+    };
+    if (btnToggleDrawer) btnToggleDrawer.addEventListener('click', toggleDrawer);
+    if (btnQuickCfg) btnQuickCfg.addEventListener('click', toggleDrawer);
+    if (btnQuickRef) btnQuickRef.addEventListener('click', loadAndShowDashboard);
 
     if (btnSaveCfg) {
       btnSaveCfg.addEventListener('click', () => {
