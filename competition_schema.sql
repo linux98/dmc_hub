@@ -64,6 +64,9 @@ CREATE POLICY "Auth admins manage dropout cases"
   USING (auth.role() = 'authenticated')
   WITH CHECK (auth.role() = 'authenticated');
 
+GRANT SELECT ON public.dmc_dropout_cases TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.dmc_dropout_cases TO authenticated;
+
 -- 3) PIN-Verified RPC Fallback (for Executive PIN 6547 when not signed in via Email/Password)
 CREATE OR REPLACE FUNCTION public.admin_upsert_dropout_case(
   p_pin text,
