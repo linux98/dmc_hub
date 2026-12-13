@@ -133,6 +133,38 @@ def safe_int(val, field_name='', sch_id=''):
         return 0
 
 
+def load_optional_cct(filename='cct_actual.csv'):
+    """Load optional real กสศ. CCT headcounts by school_id."""
+    if not os.path.exists(filename):
+        return {'source': 'simulated', 'file': filename, 'by_school': {}}
+    rows = read_csv_rows(filename)
+    by_school = {}
+    for row in rows[1:]:
+        if len(row) < 2:
+            continue
+        sch_id = row[0].strip()
+        if sch_id in SCHOOL_GEO:
+            by_school[sch_id] = safe_int(row[1], 'cct_count', sch_id)
+    print(f"[OK] {filename}: Loaded real CCT data for {len(by_school)} schools.")
+    return {'source': 'actual' if by_school else 'simulated', 'file': filename, 'by_school': by_school}
+
+
+def load_optional_feeder_p6(filename='feeder_p6.csv'):
+    """Load optional real สพป. Grade 6 (ป.6) feeder counts by amphoe."""
+    if not os.path.exists(filename):
+        return {'source': 'simulated', 'file': filename, 'by_amphoe': {}}
+    rows = read_csv_rows(filename)
+    by_amphoe = {}
+    for row in rows[1:]:
+        if len(row) < 2:
+            continue
+        amp = row[0].strip()
+        if amp:
+            by_amphoe[amp] = safe_int(row[1], 'p6_total', amp)
+    print(f"[OK] {filename}: Loaded real Feeder P.6 data for {len(by_amphoe)} amphoes.")
+    return {'source': 'actual' if by_amphoe else 'simulated', 'file': filename, 'by_amphoe': by_amphoe}
+
+
 def build(pretty=False):
     periods = load_periods_config()
     active_periods = []
@@ -230,8 +262,14 @@ def build(pretty=False):
     else:
         dump_kwargs['separators'] = (',', ':')
 
+    external_meta = {
+        'cct': load_optional_cct(),
+        'feederP6': load_optional_feeder_p6()
+    }
+
     out_content = '// Auto-generated data file for DMC Dashboard (Dynamic Periods + Two-Tier Naming Architecture)\n'
     out_content += 'const PERIODS_META = ' + json.dumps(active_periods, **dump_kwargs) + ';\n'
+    out_content += 'const EXTERNAL_GROUNDING_META = ' + json.dumps(external_meta, **dump_kwargs) + ';\n'
     out_content += 'const DASHBOARD_DATA = ' + json.dumps(dashboard_data, **dump_kwargs) + ';\n'
 
     with open('data.js', 'w', encoding='utf-8') as f:

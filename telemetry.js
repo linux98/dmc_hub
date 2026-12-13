@@ -14,13 +14,55 @@
     supabaseAnonKey: 'sb_publishable_OWfMvHuS7iN6jR-hUEoF6A_ppjzZxSY'
   };
 
+  const SUPA_TOKEN_KEY = 'dmc_supa_access_token';
+  const SUPA_EMAIL_KEY = 'dmc_supa_user_email';
+
+  function getSupaAccessToken() {
+    try { return sessionStorage.getItem(SUPA_TOKEN_KEY) || ''; } catch (_) { return ''; }
+  }
+  function getSupaUserEmail() {
+    try { return sessionStorage.getItem(SUPA_EMAIL_KEY) || ''; } catch (_) { return ''; }
+  }
+
   function buildSupabaseHeaders(key, extra = {}) {
     const headers = { 'apikey': key, ...extra };
-    if (key && !key.startsWith('sb_publishable_')) {
+    const userJwt = getSupaAccessToken();
+    if (userJwt) {
+      headers['Authorization'] = `Bearer ${userJwt}`;
+    } else if (key && !key.startsWith('sb_publishable_')) {
       headers['Authorization'] = `Bearer ${key}`;
     }
     return headers;
   }
+
+  window.dmcSupaAuth = {
+    getToken: getSupaAccessToken,
+    getEmail: getSupaUserEmail,
+    async signIn(email, password) {
+      const cfg = getSupabaseConfig();
+      if (!isSupabaseConfigured(cfg)) throw new Error('ยังไม่ได้ตั้งค่า Supabase URL / Key');
+      const res = await fetch(`${cfg.supabaseUrl}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: { 'apikey': cfg.supabaseAnonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: String(email || '').trim(), password: String(password || '') })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.access_token) {
+        throw new Error(data.error_description || data.msg || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+      }
+      try {
+        sessionStorage.setItem(SUPA_TOKEN_KEY, data.access_token);
+        sessionStorage.setItem(SUPA_EMAIL_KEY, data.user?.email || email);
+      } catch (_) {}
+      return data;
+    },
+    signOut() {
+      try {
+        sessionStorage.removeItem(SUPA_TOKEN_KEY);
+        sessionStorage.removeItem(SUPA_EMAIL_KEY);
+      } catch (_) {}
+    }
+  };
 
   const STORAGE_CFG_KEY = 'dmc_supabase_config';
   const STORAGE_DEV_KEY = 'dmc_device_id';
@@ -302,12 +344,12 @@
     const badgeEl = document.getElementById('usageConnBadge');
     if (badgeEl) {
       if (source === 'supabase') {
-        badgeEl.textContent = '🟢 LIVE • เชื่อมต่อ Supabase (ข้อมูลรวมทุกเครื่อง)';
+        badgeEl.innerHTML = `${window.dmcSvg ? window.dmcSvg('dotGreen', 10) : ''} LIVE • เชื่อมต่อ Supabase (ข้อมูลรวมทุกเครื่อง)`;
         badgeEl.style.background = '#dcfce7';
         badgeEl.style.color = '#166534';
         badgeEl.style.border = '1px solid #86efac';
       } else {
-        badgeEl.textContent = '🟡 LOCAL PREVIEW • แสดง Log เครื่องนี้';
+        badgeEl.innerHTML = `${window.dmcSvg ? window.dmcSvg('dotAmber', 10) : ''} LOCAL PREVIEW • แสดง Log เครื่องนี้`;
         badgeEl.style.background = '#fef3c7';
         badgeEl.style.color = '#92400e';
         badgeEl.style.border = '1px solid #fde68a';
@@ -577,11 +619,93 @@
     const authDesc = authModal.querySelector('p');
     const defaultAuthDesc = authDesc ? authDesc.textContent : '';
 
+    const pinTab = document.getElementById('authModePinTab');
+    const supaTab = document.getElementById('authModeSupaTab');
+    const pinPanel = document.getElementById('authModePinPanel');
+    const supaPanel = document.getElementById('authModeSupaPanel');
+    const sessionBanner = document.getElementById('supaAuthSessionBanner');
+    const sessionEmailEl = document.getElementById('supaAuthUserEmail');
+    const btnSignOut = document.getElementById('btnSupaSignOut');
+    const emailInput = document.getElementById('supaAuthEmailInput');
+    const passInput = document.getElementById('supaAuthPasswordInput');
+    const btnSubmitSupa = document.getElementById('btnSubmitSupaAuth');
+    const btnCancelSupa = document.getElementById('btnCancelSupaAuth');
+    const supaErrMsg = document.getElementById('supaAuthErrorMsg');
+
+    function setAuthMode(mode) {
+      const isPin = mode === 'pin';
+      if (pinPanel) pinPanel.style.display = isPin ? 'block' : 'none';
+      if (supaPanel) supaPanel.style.display = isPin ? 'none' : 'block';
+      if (pinTab) {
+        pinTab.style.background = isPin ? '#10233f' : '#f1f5f9';
+        pinTab.style.color = isPin ? '#ffffff' : '#475569';
+      }
+      if (supaTab) {
+        supaTab.style.background = isPin ? '#f1f5f9' : '#1e40af';
+        supaTab.style.color = isPin ? '#475569' : '#ffffff';
+      }
+    }
+
+    function refreshSessionBanner() {
+      const em = getSupaUserEmail();
+      if (sessionBanner && sessionEmailEl) {
+        if (em && getSupaAccessToken()) {
+          sessionEmailEl.textContent = `RBAC: ${em}`;
+          sessionBanner.style.display = 'flex';
+        } else {
+          sessionBanner.style.display = 'none';
+        }
+      }
+    }
+
+    if (pinTab) pinTab.addEventListener('click', () => setAuthMode('pin'));
+    if (supaTab) supaTab.addEventListener('click', () => setAuthMode('supa'));
+    if (btnCancelSupa) btnCancelSupa.addEventListener('click', () => { authModal.style.display = 'none'; });
+    if (btnSignOut) {
+      btnSignOut.addEventListener('click', () => {
+        window.dmcSupaAuth.signOut();
+        refreshSessionBanner();
+      });
+    }
+    if (btnSubmitSupa) {
+      btnSubmitSupa.addEventListener('click', async () => {
+        if (supaErrMsg) supaErrMsg.style.display = 'none';
+        const em = emailInput ? emailInput.value.trim() : '';
+        const pw = passInput ? passInput.value : '';
+        if (!em || !pw) {
+          if (supaErrMsg) { supaErrMsg.textContent = 'กรุณากรอกอีเมลและรหัสผ่าน'; supaErrMsg.style.display = 'block'; }
+          return;
+        }
+        btnSubmitSupa.disabled = true;
+        try {
+          await window.dmcSupaAuth.signIn(em, pw);
+          refreshSessionBanner();
+          authModal.style.display = 'none';
+          if (passInput) passInput.value = '';
+          const action = pendingUnlockAction || loadAndShowDashboard;
+          pendingUnlockAction = null;
+          await action();
+        } catch (err) {
+          if (supaErrMsg) { supaErrMsg.textContent = err.message; supaErrMsg.style.display = 'block'; }
+        } finally {
+          btnSubmitSupa.disabled = false;
+        }
+      });
+    }
+
     function openAuth(onSuccess = null, customDesc = '') {
-      pendingUnlockAction = typeof onSuccess === 'function' ? onSuccess : loadAndShowDashboard;
+      const action = typeof onSuccess === 'function' ? onSuccess : loadAndShowDashboard;
+      if (getSupaAccessToken()) {
+        action();
+        return;
+      }
+      pendingUnlockAction = action;
       if (authDesc) authDesc.textContent = customDesc || defaultAuthDesc;
+      refreshSessionBanner();
+      setAuthMode('pin');
       authModal.style.display = 'flex';
       if (pinErrorMsg) pinErrorMsg.style.display = 'none';
+      if (supaErrMsg) supaErrMsg.style.display = 'none';
       if (pinInput) {
         pinInput.value = '';
         setTimeout(() => pinInput.focus(), 100);
@@ -601,7 +725,10 @@
       } catch (err) {
         const badgeEl = document.getElementById('usageConnBadge');
         if (badgeEl) {
-          badgeEl.textContent = `🔴 เชื่อมต่อ Supabase ไม่สำเร็จ: ${err.message}`;
+          badgeEl.innerHTML = `${window.dmcSvg ? window.dmcSvg('dotRed', 10) : ''} เชื่อมต่อ Supabase ไม่สำเร็จ`;
+          const errSpan = document.createElement('span');
+          errSpan.textContent = `: ${err.message}`;
+          badgeEl.appendChild(errSpan);
           badgeEl.style.background = '#fee2e2';
           badgeEl.style.color = '#991b1b';
         }

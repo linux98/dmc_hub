@@ -1,5 +1,5 @@
 # DMC Hub สพม.สกลนคร — เอกสารส่งมอบสถานะโครงการสู่แชทใหม่ (Project Handover Dossier)
-**วันที่ปรับปรุงล่าสุด**: 29 พฤศจิกายน 2569 | **สถานะโครงการ**: Production Ready (เสร็จสมบูรณ์ 100%)  
+**วันที่ปรับปรุงล่าสุด**: 13 ธันวาคม 2569 | **สถานะโครงการ**: Competition-Ready Production (v2.3)  
 **URL เผยแพร่จริง**: https://linux98.github.io/dmc_hub/  
 **Git Repository**: https://github.com/linux98/dmc_hub.git (Branch: `main`)
 
@@ -55,16 +55,30 @@
 ---
 
 ## 4. สินทรัพย์และชิ้นงานที่จัดทำเสร็จสมบูรณ์แล้วในคลัง
-1. **เล่มคู่มือการใช้งานระบบฉบับสมบูรณ์ (19 บท)**:
-   - `คู่มือการใช้งานระบบ_DMC_Hub_สพม_สกลนคร_ฉบับสมบูรณ์.docx` (ขนาด 6.52 MB)
-   - `คู่มือการใช้งานระบบ_DMC_Hub_สพม_สกลนคร_ฉบับสมบูรณ์.pdf` (ขนาด 6.56 MB, 31 หน้า A4 พิมพ์สีพร้อมภาพประกอบ)
+1. **เล่มคู่มือการใช้งานระบบฉบับสมบูรณ์ (21 บท)**:
+   - `คู่มือการใช้งานระบบ_DMC_Hub_สพม_สกลนคร_ฉบับสมบูรณ์.docx`
+   - `คู่มือการใช้งานระบบ_DMC_Hub_สพม_สกลนคร_ฉบับสมบูรณ์.pdf` (พิมพ์สี A4 พร้อมภาพประกอบจริงครบทุกโมดูล)
 2. **แบนเนอร์ประชาสัมพันธ์ทางการ (Executive Luxury Banner)**:
    - `dmc_hub_banner_1024x341.png` และ `.jpg` (ขนาด 1024 × 341 px)
    - `dmc_hub_banner_2048x682_hd.png` (ขนาด 2048 × 682 px ความละเอียด 2K)
    - ข้อความบนแบนเนอร์: "📊 ฐานข้อมูล DMC 5 รอบเวลา (2568 - 2569)" และ "งบรวมจัดสรร & CCT: 360.27 ล้านบาท"
 3. **Favicon ครบทุกแพลตฟอร์ม**:
    - `favicon.ico`, `favicon.svg`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png`, `manifest.json`
+
+---
+
+## 5. อัปเกรดระดับส่งประกวดนวัตกรรม (v2.3 Competition Upgrade)
+1. **Minimalist SVG & Zero Colored Card Borders (GEMINI.md Rule 5)**:
+   - ล้าง Emoji ในหน้าจอระบบทั้งหมด (`index.html`, `app.js`, `features_ext.js`, `knowledge_hub.js`, `telemetry.js`, `style.css`) และแทนที่ด้วยไอคอน SVG เส้นบาง (`stroke-width: 1.75`)
+   - การ์ดทุกใบใช้พื้นผิวสะอาดตาและขอบเทาจางระดับ Neutral (`rgba(15, 23, 42, 0.06)`) คู่กับเงาบางเบา
+2. **Supabase Auth RBAC + PIN Fallback (`competition_schema.sql`, `telemetry.js`, `knowledge_hub.js`)**:
+   - เพิ่มแท็บเข้าสู่ระบบผู้ดูแลด้วยอีเมลและรหัสผ่าน (`Supabase Auth` JWT) ในหน้าต่างยืนยันสิทธิ์ พร้อม RLS `auth.role() = 'authenticated'` โดยยังคงโหมด PIN `6547` สำรองสำหรับการใช้งานแบบรวดเร็ว/สาธิต
+3. **Zero Dropout Action Loop (`dropout_cases.js`, `dmc_dropout_cases`)**:
+   - ระบบติดตามเคสระดับสถานศึกษา 4 ขั้น (`ตรวจพบความเสี่ยง` → `แจ้งประสานโรงเรียน` → `ลงพื้นที่/แนะแนว` → `คงอยู่ในระบบสำเร็จ`) พร้อมสรุป Impact KPI บน Executive Brief โดยไม่เก็บเลขบัตรประชาชนหรือข้อมูลบุคลากร
+4. **Real Data Grounding (`build_data.py`, `data.js`)**:
+   - รองรับไฟล์ข้อมูลจริง `cct_actual.csv` (กสศ.) และ `feeder_p6.csv` (สพป.) พร้อมป้ายกำกับความโปร่งใสแหล่งข้อมูล (`ข้อมูลจริง` vs `ค่าประมาณการจำลอง Simulation`) ในหน้า Budget Simulator และ Forecast 2570
 4. **การอัปเกรดวิศวกรรมและโมดูลต่อยอด (29 พ.ย. 2569)**:
    - **Data Pipeline & Auto-Discovery**: `periods.json` + `build_data.py` (`csv.reader`, รองรับ `utf-8-sig`/`cp874`, ตรวจ 45 โรงเรียน, สร้าง `PERIODS_META` + Compact JSON ลดขนาด `data.js` เหลือ ~137.6 KB)
    - **Performance & Security**: Lazy-load `xlsx.full.min.js` (881 KB) เฉพาะตอน Export, Service Worker `dmc-hub-v2`, SHA-256 Passcode Gate (`verifyExecutivePasscode`), และ SRI (`sha384`) บน CDN (Leaflet 1.9.4 + Chart.js 4.6.2)
    - **โมดูลวิเคราะห์ใหม่**: M.3 ➔ M.4 Transition Matrix, 2570 Budget Impact & Size Crossing Simulator, Class Size Efficiency (ม.1–ม.6), GIS CCT & Small-School Network Overlay (10 กม.), In-Browser CSV Validator, และ GitHub Actions CI (`.github/workflows/validate.yml`)
+   - **Telemetry & Stealth Admin (30 พ.ย. 2569)**: ระบบเก็บ Event Log แบบไม่ระบุตัวตนบน Supabase (`supabase_schema.sql` + `telemetry.js` เก็บ `device_id`, `session_id`, `ip_address`, `region`, `isp` ย่อ), หน้าจอเต็มจอ Telemetry Admin ธีมคราม–ทอง–น้ำเงิน, และ Stealth Admin Menu (ซ่อนเมนู Admin 4 รายการจนกว่าจะปลดล็อกผ่านการ์ด `ผู้บริหาร สพม.` หรือ `Ctrl+Shift+A` ด้วยรหัส `6547`, Service Worker `dmc-hub-v10`)
