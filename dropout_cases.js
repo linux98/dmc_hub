@@ -109,11 +109,15 @@
   }
 
   function renderExecutiveImpact() {
-    const el = document.getElementById('execZeroDropoutImpact');
-    if (!el) return;
     const total = state.cases.length;
     const resolved = state.cases.filter(c => c.status === 'resolved').length;
     const pct = total > 0 ? ((resolved / total) * 100).toFixed(1) : '0.0';
+    const stripEl = document.getElementById('execHealthZeroDropoutVal');
+    if (stripEl) {
+      stripEl.textContent = `${resolved}/${total} เคส (${pct}%)`;
+    }
+    const el = document.getElementById('execZeroDropoutImpact');
+    if (!el) return;
     el.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
         <div>
@@ -238,6 +242,59 @@
       } catch (err) {
         alert('ยังไม่ได้ติดตั้งตาราง dmc_dropout_cases ใน Supabase หรือเชื่อมต่อไม่สำเร็จ: ' + err.message);
       }
+    });
+
+    document.getElementById('btnZdExportEvidence')?.addEventListener('click', () => {
+      const total = state.cases.length;
+      const resolved = state.cases.filter(c => c.status === 'resolved').length;
+      const pct = total > 0 ? ((resolved / total) * 100).toFixed(1) : '0.0';
+      const nowStr = new Date().toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short' });
+      const rowsHtml = state.cases.map((c, idx) => {
+        const meta = STATUS_META[c.status] || STATUS_META.detected;
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td><code>${esc(c.case_ref)}</code></td>
+            <td>${esc(c.school_name)} (${esc(c.grade_level)})</td>
+            <td>${esc(c.risk_type)}</td>
+            <td>${esc(meta.label)}</td>
+            <td>${esc(c.action_note || '-')}${c.resolved_outcome ? '<br><strong>ผลลัพธ์:</strong> ' + esc(c.resolved_outcome) : ''}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const win = window.open('', '_blank', 'width=960,height=720');
+      if (!win) { alert('กรุณาอนุญาตให้เปิดหน้าต่าง Pop-up เพื่อพิมพ์รายงาน A4'); return; }
+      win.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">
+        <title>รายงานหลักฐาน Zero Dropout Action Loop - สพม.สกลนคร</title>
+        <style>
+          body { font-family: 'Sarabun', 'Noto Sans Thai', sans-serif; color: #0f172a; padding: 24px; line-height: 1.5; }
+          .hdr { border-bottom: 2px solid #10233f; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+          .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+          .kpi > div { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; }
+          table { width: 100%; border-collapse: collapse; font-size: 12px; }
+          th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+          th { background: #f1f5f9; }
+          .note { margin-top: 12px; font-size: 11px; color: #475569; }
+          @media print { .no-print { display: none; } }
+        </style></head><body>
+        <div class="hdr">
+          <div>
+            <h2 style="margin:0;color:#10233f;">รายงานหลักฐานการติดตามช่วยเหลือผู้เรียน (Zero Dropout Evidence Pack)</h2>
+            <div style="font-size:12.5px;color:#475569;">สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาสกลนคร • ฐานข้อมูล DMC Hub (${state.mode === 'supabase' ? 'Supabase Live' : 'Local Demo'})</div>
+          </div>
+          <div style="text-align:right;font-size:11.5px;color:#475569;">ออกรายงาน: ${esc(nowStr)}</div>
+        </div>
+        <div class="kpi">
+          <div><small>เคสเฝ้าระวังทั้งหมด</small><br><strong style="font-size:16px;">${total} เคส</strong></div>
+          <div><small>ช่วยเหลือคงอยู่ในระบบสำเร็จ</small><br><strong style="font-size:16px;color:#15803d;">${resolved} เคส (${pct}%)</strong></div>
+          <div><small>มูลค่างบรายหัวที่รักษาไว้ได้</small><br><strong style="font-size:16px;color:#1e40af;">${(resolved * 3800).toLocaleString()} บาท/ปี</strong></div>
+        </div>
+        <table><thead><tr><th style="width:36px;text-align:center;">ที่</th><th>รหัสเคส</th><th>สถานศึกษา / ชั้น</th><th>ประเภทความเสี่ยง</th><th>สถานะ</th><th>การดำเนินการ / ผลลัพธ์</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+        <div class="note">หมายเหตุธรรมาภิบาลข้อมูล (PDPA-by-Design): เอกสารนี้จัดทำจากข้อมูลระดับสถานศึกษาและรหัสเคสอ้างอิงเท่านั้น ไม่มีการจัดเก็บหรือแสดงเลขประจำตัวประชาชน 13 หลัก หรือข้อมูลบุคลากร</div>
+        <div class="no-print" style="margin-top:16px;text-align:right;"><button onclick="window.print()" style="padding:8px 18px;background:#10233f;color:#fff;border:none;border-radius:6px;cursor:pointer;">พิมพ์ / บันทึกเป็น PDF</button></div>
+        </body></html>`);
+      win.document.close();
     });
 
     document.getElementById('zdFilterBar')?.addEventListener('click', (e) => {

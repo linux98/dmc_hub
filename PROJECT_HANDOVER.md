@@ -1,5 +1,5 @@
 # DMC Hub สพม.สกลนคร — เอกสารส่งมอบสถานะโครงการสู่แชทใหม่ (Project Handover Dossier)
-**วันที่ปรับปรุงล่าสุด**: 13 ธันวาคม 2569 | **สถานะโครงการ**: Competition-Ready Production (v2.3)  
+**วันที่ปรับปรุงล่าสุด**: 13 ธันวาคม 2569 | **สถานะโครงการ**: Competition-Ready Production (v2.4)  
 **URL เผยแพร่จริง**: https://linux98.github.io/dmc_hub/  
 **Git Repository**: https://github.com/linux98/dmc_hub.git (Branch: `main`)
 
