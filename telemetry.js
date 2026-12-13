@@ -470,9 +470,9 @@
       const iconBgColors = ['#10233f', '#c59b27', '#1e40af', '#0284c7'];
       const iconTextColors = ['#facc15', '#10233f', '#ffffff', '#ffffff'];
       stackEl.innerHTML = top4Devices.map((d, idx) => `
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid ${iconBgColors[idx % 4]}; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(16,35,63,0.04);">
+        <div style="background: #ffffff; border: 1px solid rgba(15,23,42,0.06); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 10px rgba(15,23,42,0.035);">
           <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-            <div style="width: 34px; height: 34px; border-radius: 50%; background: ${iconBgColors[idx % 4]}; color: ${iconTextColors[idx % 4]}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;">${escapeHtml(d.os.slice(0, 2).toUpperCase())}</div>
+            <div style="width: 34px; height: 34px; border-radius: 10px; background: ${iconBgColors[idx % 4]}; color: ${iconTextColors[idx % 4]}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;">${escapeHtml(d.os.slice(0, 2).toUpperCase())}</div>
             <div style="min-width: 0;">
               <div style="font-size: 13px; font-weight: 700; color: #10233f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(d.id)}</div>
               <div style="font-size: 11px; color: #64748b;">${escapeHtml(d.region)} • ${escapeHtml(d.isp)}</div>
@@ -508,14 +508,14 @@
     }
 
     const iconMap = {
-      session_start: { bg: '#f59e0b', ch: '⚡' },
-      menu_click: { bg: '#1ad2a6', ch: '☰' },
-      gis_action: { bg: '#6088f8', ch: '🗺' },
-      export_excel: { bg: '#1ad2a6', ch: '↓' },
-      print_pdf: { bg: '#8b5cf6', ch: '⎙' },
-      csv_validate: { bg: '#f59e0b', ch: '✓' },
-      executive_gate: { bg: '#ef5350', ch: '🔒' },
-      school_filter: { bg: '#6088f8', ch: '🏫' }
+      session_start: { bg: '#c59b27', svg: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>' },
+      menu_click: { bg: '#1e40af', svg: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>' },
+      gis_action: { bg: '#0284c7', svg: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon></svg>' },
+      export_excel: { bg: '#16a34a', svg: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>' },
+      print_pdf: { bg: '#7c3aed', svg: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>' },
+      csv_validate: { bg: '#c59b27', svg: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>' },
+      executive_gate: { bg: '#dc2626', svg: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>' },
+      school_filter: { bg: '#10233f', svg: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>' }
     };
 
     tbody.innerHTML = filtered.map(r => {
@@ -524,7 +524,7 @@
       const shortIsp = formatShortIsp(r.isp) || '-';
       const shortRegion = (r.region || '').replace(/,\s*TH$/i, '');
       const geoLabel = r.ip_address ? `${r.ip_address}${shortRegion ? ' • ' + shortRegion : ''}` : '-';
-      const ico = iconMap[r.event_type] || { bg: '#6088f8', ch: '•' };
+      const ico = iconMap[r.event_type] || { bg: '#1e40af', svg: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"></circle></svg>' };
 
       let statusLabel = 'Completed';
       let statusBg = '#1ad2a6';
@@ -535,7 +535,7 @@
         <tr style="border-bottom: 1px solid #f1f5f9;">
           <td>
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 28px; height: 28px; border-radius: 50%; background: ${ico.bg}; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0;">${ico.ch}</div>
+              <div style="width: 28px; height: 28px; border-radius: 8px; background: ${ico.bg}; color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${ico.svg}</div>
               <div>
                 <div style="font-weight: 700; color: #10233f; font-size: 12px;">${escapeHtml(r.event_target || r.event_type)}</div>
                 <div style="font-size: 10.5px; color: #64748b;">${escapeHtml(r.event_type)} • ${escapeHtml(r.os || '-')}</div>
@@ -544,7 +544,7 @@
           </td>
           <td style="font-size: 11.5px; color: #1e40af; font-family: monospace; font-weight: 600;">#${escapeHtml(r.device_id)}</td>
           <td style="font-size: 11.5px; color: #334155; white-space: nowrap;">${escapeHtml(geoLabel)}</td>
-          <td style="font-size: 11.5px; color: #64748b; white-space: nowrap;">🕒 ${escapeHtml(timeStr)}</td>
+          <td style="font-size: 11.5px; color: #64748b; white-space: nowrap;">${escapeHtml(timeStr)}</td>
           <td><span style="display: inline-block; background: ${statusBg}; color: #ffffff; padding: 2px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700;">${statusLabel}</span></td>
           <td style="font-size: 11.5px; color: #10233f; font-weight: 700; text-align: right; white-space: nowrap;">${escapeHtml(shortIsp)}</td>
         </tr>
