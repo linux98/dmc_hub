@@ -165,7 +165,37 @@ def load_optional_feeder_p6(filename='feeder_p6.csv'):
     return {'source': 'actual' if by_amphoe else 'simulated', 'file': filename, 'by_amphoe': by_amphoe}
 
 
+def load_district_config(filename='district_config.json'):
+    """Load District-as-Config template so any of Thailand's 245 districts can clone DMC Hub."""
+    if os.path.exists(filename):
+        with open(filename, 'r', encoding='utf-8') as f:
+            cfg = json.load(f)
+        schools_cfg = cfg.get('schools', {})
+        if schools_cfg:
+            geo = {sid: {'amphoe': v['amphoe'], 'cluster': v['cluster']} for sid, v in schools_cfg.items()}
+            short_names = {sid: v['shortName'] for sid, v in schools_cfg.items() if v.get('shortName')}
+            meta = {
+                'source': filename,
+                'districtCode': cfg.get('districtCode', 'SPM-SNK'),
+                'districtName': cfg.get('districtName', 'สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาสกลนคร'),
+                'shortDistrictName': cfg.get('shortDistrictName', 'สพม.สกลนคร'),
+                'officeLocation': cfg.get('officeLocation', {'name': 'สพม.สกลนคร', 'lat': 17.1544, 'lng': 104.1483}),
+                'schoolCount': len(geo)
+            }
+            print(f"[OK] {filename}: Loaded District-as-Config ({meta['shortDistrictName']}, {len(geo)} schools).")
+            return geo, short_names, meta
+    return SCHOOL_GEO, SCHOOL_SHORT_NAMES, {
+        'source': 'builtin',
+        'districtCode': 'SPM-SNK',
+        'districtName': 'สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาสกลนคร',
+        'shortDistrictName': 'สพม.สกลนคร',
+        'officeLocation': {'name': 'สพม.สกลนคร', 'lat': 17.1544, 'lng': 104.1483},
+        'schoolCount': len(SCHOOL_GEO)
+    }
+
+
 def build(pretty=False):
+    active_geo, active_short_names, district_meta = load_district_config()
     periods = load_periods_config()
     active_periods = []
     data_by_period = {}
@@ -191,20 +221,20 @@ def build(pretty=False):
             if len(row) < 96:
                 continue
             sch_id = row[2].strip()
-            if sch_id not in SCHOOL_GEO:
+            if sch_id not in active_geo:
                 continue  # Skip summary rows or non-45 schools
 
             sch_name = row[3].strip()
             dist_id = row[0].strip()
             dist_name = row[1].strip()
-            geo = SCHOOL_GEO[sch_id]
+            geo = active_geo[sch_id]
 
             if sch_id not in school_order:
                 school_order.append(sch_id)
                 school_info[sch_id] = {
                     'id': sch_id,
                     'name': sch_name,
-                    'shortName': SCHOOL_SHORT_NAMES.get(sch_id, sch_name),
+                    'shortName': active_short_names.get(sch_id, sch_name),
                     'districtId': dist_id,
                     'districtName': dist_name,
                     'amphoe': geo['amphoe'],
@@ -233,7 +263,7 @@ def build(pretty=False):
             }
             data_by_period[p_key][sch_id] = p_data
 
-        missing = set(SCHOOL_GEO.keys()) - set(data_by_period[p_key].keys())
+        missing = set(active_geo.keys()) - set(data_by_period[p_key].keys())
         if missing:
             print(f"Warning: Period {p_key} ({filename}) is missing {len(missing)} schools: {sorted(missing)}")
         else:
@@ -268,6 +298,7 @@ def build(pretty=False):
     }
 
     out_content = '// Auto-generated data file for DMC Dashboard (Dynamic Periods + Two-Tier Naming Architecture)\n'
+    out_content += 'const DISTRICT_CONFIG_META = ' + json.dumps(district_meta, **dump_kwargs) + ';\n'
     out_content += 'const PERIODS_META = ' + json.dumps(active_periods, **dump_kwargs) + ';\n'
     out_content += 'const EXTERNAL_GROUNDING_META = ' + json.dumps(external_meta, **dump_kwargs) + ';\n'
     out_content += 'const DASHBOARD_DATA = ' + json.dumps(dashboard_data, **dump_kwargs) + ';\n'

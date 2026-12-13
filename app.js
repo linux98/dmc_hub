@@ -1405,6 +1405,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Render warnings/insights for the alerts panel
   function renderAlerts(stats) {
+    // Update 5-Second Executive Health Strip
+    const wlEl = document.getElementById('execHealthWatchlistVal');
+    const brEl = document.getElementById('execHealthBudgetRiskVal');
+    if (wlEl || brEl) {
+      let watchlistCount = 0;
+      let stdDropSum = 0;
+      DASHBOARD_DATA.forEach(s => {
+        const bVal = s[basePeriod]?.total?.total || 0;
+        const tVal = s[targetPeriod]?.total?.total || 0;
+        const pct = bVal > 0 ? ((tVal - bVal) / bVal) * 100 : 0;
+        if (pct < -1.5 || tVal <= 150) watchlistCount++;
+        if (tVal < bVal) stdDropSum += (bVal - tVal);
+      });
+      if (wlEl) wlEl.textContent = `${watchlistCount} แห่ง`;
+      if (brEl) brEl.textContent = `${(stdDropSum * 4050).toLocaleString()} บาท`;
+    }
+
     alertsContainer.innerHTML = '';
     let alerts = [];
 
@@ -4070,6 +4087,49 @@ document.addEventListener('DOMContentLoaded', () => {
           ${crossings.map(c => `<span style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 4px 10px; border-radius: 6px; font-weight: 600;">${c.name}: ${c.curSize} (${c.curTotal}) → ${c.projSize} (${c.pTotal})</span>`).join('')}
         </div>
       `;
+    }
+
+    // Spatial Equity Index (0-100): Distance (35) + Small/Vulnerable Size (25) + CCT Ratio (25) + Volatility (15)
+    const eqGrid = document.getElementById('spatialEquityGrid');
+    if (eqGrid) {
+      const coordsMap = (typeof SCHOOL_COORDINATES !== 'undefined') ? SCHOOL_COORDINATES : {};
+      const scored = DASHBOARD_DATA.map(s => {
+        const curTotal = s[targetPeriod]?.total?.total || s.y69_2?.total?.total || 0;
+        const y68Total = s.y68_1?.total?.total || curTotal;
+        const geo = coordsMap[s.name] || {};
+        const distKm = Number(geo.distanceKm || s.distanceKm || 0);
+        const distScore = Math.min(35, (distKm / 85) * 35);
+        const sizeScore = curTotal <= 119 ? 25 : (curTotal <= 250 ? 18 : (curTotal <= 719 ? 10 : 3));
+        const rec = data.records.find(r => r.id === s.id);
+        const cctPct = (rec && curTotal > 0) ? (rec.cctStudents / curTotal) : budgetSimCctRate;
+        const cctScore = Math.min(25, (cctPct / 0.30) * 25);
+        const volPct = y68Total > 0 ? Math.abs((curTotal - y68Total) / y68Total) * 100 : 0;
+        const volScore = Math.min(15, (volPct / 15) * 15);
+        const totalIdx = Math.round((distScore + sizeScore + cctScore + volScore) * 10) / 10;
+        return {
+          name: getSchoolDisplayName(s),
+          amphoe: s.amphoe,
+          distKm: distKm.toFixed(1),
+          curTotal,
+          size: getObecSizeByCount(curTotal),
+          score: totalIdx
+        };
+      }).sort((a, b) => b.score - a.score).slice(0, 6);
+
+      eqGrid.innerHTML = scored.map((item, idx) => `
+        <div style="background: #f8fafc; border: 1px solid rgba(15, 23, 42, 0.06); border-radius: 10px; padding: 10px 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <span style="font-size: 12.5px; font-weight: 700; color: #10233f;">#${idx + 1} ${item.name}</span>
+            <span style="font-size: 12px; font-weight: 800; color: #1e40af;">${item.score.toFixed(1)}/100</span>
+          </div>
+          <div style="height: 5px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 6px;">
+            <div style="height: 100%; width: ${Math.min(100, item.score)}%; background: linear-gradient(90deg, #1e40af, #c59b27);"></div>
+          </div>
+          <div style="font-size: 11px; color: #64748b;">
+            อ.${item.amphoe} • ห่าง สพท. ${item.distKm} กม. • ขนาด ${item.size} (${item.curTotal.toLocaleString()} คน)
+          </div>
+        </div>
+      `).join('');
     }
   }
 

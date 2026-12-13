@@ -582,8 +582,33 @@
             <button class="timeline-btn" data-period="y68_2" title="ดูข้อมูลปี 2568 เทอม 2 (10 พ.ย. 68)">เทอม 2/68 (10 พ.ย. 68)</button>
             <button class="timeline-btn" data-period="y68_3" title="ดูข้อมูลปี 2568 สิ้นปีการศึกษา (30 เม.ย. 69)">สิ้นปี 68 (30 เม.ย. 69)</button>
             <button class="timeline-btn" data-period="y69_1" title="ดูข้อมูลปี 2569 เทอม 1 (10 มิ.ย. 69)">เทอม 1/69 (10 มิ.ย. 69)</button>
-            <button class="timeline-btn active" data-period="y69_2" title="ดูข้อมูลปี 2569 เทอม 2 (10 พ.ย. 69 - ล่าสุด)">เทอม 2/69 (10 พ.ย. 69) ⭐ ล่าสุด</button>
+            <button class="timeline-btn active" data-period="y69_2" title="ดูข้อมูลปี 2569 เทอม 2 (10 พ.ย. 69 - ล่าสุด)">เทอม 2/69 (10 พ.ย. 69) • ล่าสุด</button>
           </div>
+        </div>
+      </div>
+
+      <!-- 5-Second Executive Health Strip (Instant Strategic Overview) -->
+      <div id="execHealthStrip" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px;">
+        <div style="background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.06); border-radius: 12px; padding: 12px 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <div style="font-size: 11px; font-weight: 600; color: #64748b;">สถานศึกษาเฝ้าระวัง (Watchlist)</div>
+            <div id="execHealthWatchlistVal" style="font-size: 17px; font-weight: 800; color: #b45309; margin-top: 2px;">-- แห่ง</div>
+          </div>
+          <a href="#earlyWarningSection" style="font-size: 11px; font-weight: 600; color: #1e40af; text-decoration: none; white-space: nowrap;">ดูเรดาร์ →</a>
+        </div>
+        <div style="background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.06); border-radius: 12px; padding: 12px 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <div style="font-size: 11px; font-weight: 600; color: #64748b;">งบรายหัวเสี่ยงสูญเสีย (ระหว่างรอบ)</div>
+            <div id="execHealthBudgetRiskVal" style="font-size: 17px; font-weight: 800; color: #10233f; margin-top: 2px;">-- บาท</div>
+          </div>
+          <a href="#resourceSection" style="font-size: 11px; font-weight: 600; color: #1e40af; text-decoration: none; white-space: nowrap;">จำลองงบ →</a>
+        </div>
+        <div style="background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.06); border-radius: 12px; padding: 12px 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <div style="font-size: 11px; font-weight: 600; color: #64748b;">ผลสัมฤทธิ์ Zero Dropout Loop</div>
+            <div id="execHealthZeroDropoutVal" style="font-size: 17px; font-weight: 800; color: #15803d; margin-top: 2px;">--</div>
+          </div>
+          <a href="#zeroDropoutActionLoop" style="font-size: 11px; font-weight: 600; color: #1e40af; text-decoration: none; white-space: nowrap;">ติดตามเคส →</a>
         </div>
       </div>
 
@@ -1688,6 +1713,23 @@
           <div id="budgetImpact2570Grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;"></div>
           <div id="budgetSizeCrossingBox" style="font-size: 12px; color: #334155; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px;"></div>
         </div>
+
+        <!-- Spatial Equity Index Panel (Targeted Resource Allocation) -->
+        <div id="spatialEquityIndexPanel" style="border: 1px solid rgba(15, 23, 42, 0.06); border-radius: var(--radius-md); padding: 16px; background: #ffffff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <h4 style="margin: 0; font-size: 14px; font-weight: 700; color: #10233f; display: flex; align-items: center; gap: 6px;">
+                <svg class="dmc-ico" style="width:15px;height:15px;color:#1e40af" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                ดัชนีความต้องการจำเป็นพิเศษเชิงพื้นที่ (Spatial Equity Index 0–100)
+              </h4>
+              <p style="margin: 2px 0 0 0; font-size: 11.5px; color: #64748b;">
+                คำนวณถ่วงน้ำหนักจาก ระยะทางห่าง สพท. (35%) + ขนาดโรงเรียนขนาดเล็ก/เปราะบาง (25%) + สัดส่วนทุน CCT (25%) + ความผันผวนประชากร (15%)
+              </p>
+            </div>
+            <span style="font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #1e40af;">Top 6 โรงเรียนเป้าหมายเร่งด่วน</span>
+          </div>
+          <div id="spatialEquityGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;"></div>
+        </div>
       </section>
       <!-- 7.6 What-If Policy Sandbox & Scenario Simulator -->
       <section class="table-panel" id="policySandboxSection" style="display: flex; flex-direction: column; gap: 20px;">
@@ -1998,6 +2040,7 @@
             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
               <span id="zdSyncBadge" style="font-size: 11px; padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; font-weight: 600;">โหมดสาธิต (Local)</span>
               <button type="button" id="btnZdSyncSupabase" class="btn btn-secondary btn-sm" style="padding: 6px 12px; font-size: 12px; border-radius: 8px;">ซิงค์ Supabase</button>
+              <button type="button" id="btnZdExportEvidence" class="btn btn-secondary btn-sm" style="padding: 6px 12px; font-size: 12px; border-radius: 8px;">พิมพ์หลักฐาน A4</button>
               <button type="button" id="btnZdNewCase" class="btn btn-primary btn-sm" style="padding: 6px 12px; font-size: 12px; border-radius: 8px; background: #10233f; color: #ffffff;">+ บันทึกเคสใหม่</button>
             </div>
           </div>
