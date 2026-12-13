@@ -19,6 +19,51 @@ window.ensureXlsxLoaded = function ensureXlsxLoaded() {
   return _xlsxLoadPromise;
 };
 
+// Minimal SVG Line Icon helper (stroke-width: 1.75)
+window.dmcSvg = function dmcSvg(name, size) {
+  const s = size || 15;
+  const P = {
+    alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    school: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>',
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    map: '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    car: '<path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    print: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    unlock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    sparkles: '<path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    award: '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+    trendUp: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+    trendDown: '<polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+    clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>',
+    pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    dotGreen: '<circle cx="12" cy="12" r="5" fill="#16a34a" stroke="none"/>',
+    dotRed: '<circle cx="12" cy="12" r="5" fill="#dc2626" stroke="none"/>',
+    dotAmber: '<circle cx="12" cy="12" r="5" fill="#d97706" stroke="none"/>',
+    dotBlue: '<circle cx="12" cy="12" r="5" fill="#2563eb" stroke="none"/>',
+    dotGray: '<circle cx="12" cy="12" r="5" fill="#94a3b8" stroke="none"/>'
+  };
+  const body = P[name] || P.file;
+  return `<svg class="dmc-ico" style="width:${s}px;height:${s}px" viewBox="0 0 24 24">${body}</svg>`;
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   // Elements
   const schoolSelector = document.getElementById('schoolSelector');
@@ -962,7 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const exportActiveLabel = document.getElementById('exportActiveLabel');
     if (exportActiveLabel) {
-      exportActiveLabel.textContent = `${baseLabel} ➔ ${targetLabel} (45 โรงเรียน)`;
+      exportActiveLabel.textContent = `${baseLabel} → ${targetLabel} (45 โรงเรียน)`;
     }
 
     const bannerTargetPeriodBadge = document.getElementById('bannerTargetPeriodBadge');
@@ -1128,7 +1173,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const subTitleElem = document.getElementById('chartSubTitle');
     if (subTitleElem) {
-      subTitleElem.textContent = `เปรียบเทียบแนวโน้มจำนวนนักเรียนระดับชั้น ม.1 - ม.6 (${baseLabel} ➔ ${targetLabel})`;
+      subTitleElem.textContent = `เปรียบเทียบแนวโน้มจำนวนนักเรียนระดับชั้น ม.1 - ม.6 (${baseLabel} → ${targetLabel})`;
     }
 
     if (mainLineChart) {
@@ -1387,7 +1432,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (pairDeclining.length > 0) {
         const names = pairDeclining.slice(0, 3).map(s => `${s.name} (${s.diff} คน / ${s.pct.toFixed(1)}%)`);
-        alerts.push(`<div class="alert-item">⚠️ **โรงเรียนที่นักเรียนลดลงสูงสุด (${baseLabel} ➔ ${targetLabel})**: ${names.join(', ')} ${pairDeclining.length > 3 ? `และอีก ${pairDeclining.length - 3} แห่ง` : ''}</div>`);
+        alerts.push(`<div class="alert-item">${window.dmcSvg('alert', 14)} **โรงเรียนที่นักเรียนลดลงสูงสุด (${baseLabel} → ${targetLabel})**: ${names.join(', ')} ${pairDeclining.length > 3 ? `และอีก ${pairDeclining.length - 3} แห่ง` : ''}</div>`);
       }
 
       // 2. Positive growth in this pair
@@ -1405,7 +1450,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (pairGrowing.length > 0) {
         const topGrow = pairGrowing.slice(0, 3).map(s => `${s.name} (+${s.diff} คน / +${s.pct.toFixed(1)}%)`);
-        alerts.push(`<div class="alert-item" style="color:var(--color-success)">🟢 **โรงเรียนที่นักเรียนเพิ่มขึ้น (${baseLabel} ➔ ${targetLabel})**: ${topGrow.join(', ')} (${pairGrowing.length} โรงเรียนมียอดนักเรียนเพิ่มขึ้น)</div>`);
+        alerts.push(`<div class="alert-item" style="color:var(--color-success)">${window.dmcSvg('dotGreen', 12)} **โรงเรียนที่นักเรียนเพิ่มขึ้น (${baseLabel} → ${targetLabel})**: ${topGrow.join(', ')} (${pairGrowing.length} โรงเรียนมียอดนักเรียนเพิ่มขึ้น)</div>`);
       }
 
       // 3. Find schools with high classroom density in targetPeriod
@@ -1421,7 +1466,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (denseSchools.length > 0) {
         const schoolNames = denseSchools.slice(0, 3).map(s => `${s.name} (${s.ratio.toFixed(1)} คน/ห้อง)`);
-        alerts.push(`<div class="alert-item">⚠️ **ห้องเรียนแออัดวิกฤตใน ${targetLabel}** (เกินเกณฑ์ ${thresholdDensity} คน/ห้อง): ${schoolNames.join(', ')} ${denseSchools.length > 3 ? `และโรงเรียนอื่นอีก ${denseSchools.length - 3} แห่ง` : ''}</div>`);
+        alerts.push(`<div class="alert-item">${window.dmcSvg('alert', 14)} **ห้องเรียนแออัดวิกฤตใน ${targetLabel}** (เกินเกณฑ์ ${thresholdDensity} คน/ห้อง): ${schoolNames.join(', ')} ${denseSchools.length > 3 ? `และโรงเรียนอื่นอีก ${denseSchools.length - 3} แห่ง` : ''}</div>`);
       }
 
     } else {
@@ -1439,23 +1484,23 @@ document.addEventListener('DOMContentLoaded', () => {
         let ratio = room2 > 0 ? std2 / room2 : 0;
 
         if (diff < 0) {
-          alerts.push(`<div class="alert-item">⚠️ **การเปลี่ยนแปลง (${baseLabel} ➔ ${targetLabel})**: นักเรียนลดลง ${Math.abs(diff)} คน (${pct.toFixed(1)}%)</div>`);
+          alerts.push(`<div class="alert-item">${window.dmcSvg('alert', 14)} **การเปลี่ยนแปลง (${baseLabel} → ${targetLabel})**: นักเรียนลดลง ${Math.abs(diff)} คน (${pct.toFixed(1)}%)</div>`);
         } else if (diff > 0) {
-          alerts.push(`<div class="alert-item" style="color:var(--color-success)">🟢 **การเปลี่ยนแปลง (${baseLabel} ➔ ${targetLabel})**: นักเรียนเพิ่มขึ้น +${diff} คน (+${pct.toFixed(1)}%)</div>`);
+          alerts.push(`<div class="alert-item" style="color:var(--color-success)">${window.dmcSvg('dotGreen', 12)} **การเปลี่ยนแปลง (${baseLabel} → ${targetLabel})**: นักเรียนเพิ่มขึ้น +${diff} คน (+${pct.toFixed(1)}%)</div>`);
         } else {
-          alerts.push(`<div class="alert-item" style="color:var(--color-success)">🟢 ยอดนักเรียนคงที่สมบูรณ์แบบระหว่างสองช่วงเวลา</div>`);
+          alerts.push(`<div class="alert-item" style="color:var(--color-success)">${window.dmcSvg('dotGreen', 12)} ยอดนักเรียนคงที่สมบูรณ์แบบระหว่างสองช่วงเวลา</div>`);
         }
 
         if (ratio > thresholdDensity) {
-          alerts.push(`<div class="alert-item">⚠️ **ความแออัดเฉลี่ยสูงวิกฤต**: เฉลี่ย ${ratio.toFixed(1)} คน/ห้อง เกินเกณฑ์ ${thresholdDensity} คน/ห้อง</div>`);
+          alerts.push(`<div class="alert-item">${window.dmcSvg('alert', 14)} **ความแออัดเฉลี่ยสูงวิกฤต**: เฉลี่ย ${ratio.toFixed(1)} คน/ห้อง เกินเกณฑ์ ${thresholdDensity} คน/ห้อง</div>`);
         } else if (ratio < 20.0 && ratio > 0) {
-          alerts.push(`<div class="alert-item" style="color:var(--color-success)">🟢 **สัดส่วนห้องเรียนดีเยี่ยม**: เฉลี่ย ${ratio.toFixed(1)} คน/ห้อง ดูแลนักเรียนได้อย่างทั่วถึง</div>`);
+          alerts.push(`<div class="alert-item" style="color:var(--color-success)">${window.dmcSvg('dotGreen', 12)} **สัดส่วนห้องเรียนดีเยี่ยม**: เฉลี่ย ${ratio.toFixed(1)} คน/ห้อง ดูแลนักเรียนได้อย่างทั่วถึง</div>`);
         }
       }
     }
 
     if (alerts.length === 0) {
-      alerts.push(`<div class="alert-item" style="color:var(--color-success)">🟢 ดัชนีความหนาแน่นและยอดรวมนักเรียนอยู่ในเกณฑ์ปกติเรียบร้อยดี</div>`);
+      alerts.push(`<div class="alert-item" style="color:var(--color-success)">${window.dmcSvg('dotGreen', 12)} ดัชนีความหนาแน่นและยอดรวมนักเรียนอยู่ในเกณฑ์ปกติเรียบร้อยดี</div>`);
     }
 
     alertsContainer.innerHTML = alerts.join('<div style="height: 8px;"></div>');
@@ -1467,7 +1512,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const targetLabel = getPeriodLabel(targetPeriod);
 
     if (thChange) {
-      thChange.textContent = `ผลต่าง (${baseLabel} ➔ ${targetLabel}) ↕`;
+      thChange.textContent = `ผลต่าง (${baseLabel} → ${targetLabel}) ↕`;
     }
     if (thRooms) thRooms.textContent = `ห้องเรียน (${targetLabel}) ↕`;
     if (thDensity) thDensity.textContent = `นร./ห้อง (${targetLabel}) ↕`;
@@ -1610,7 +1655,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let warningIndicator = '';
       if (rec.change < -1.5 || rec.ratioActive > thresholdDensity) {
-        warningIndicator = `<span style="color: var(--color-error); font-weight: bold; font-size: 13px; margin-right: 4px;" title="วิกฤตความหนาแน่นหรืออัตรานักเรียนลดลง">⚠️</span>`;
+        warningIndicator = `<span style="color: var(--color-error); font-weight: bold; font-size: 13px; margin-right: 4px;" title="วิกฤตความหนาแน่นหรืออัตรานักเรียนลดลง"></span>`;
       }
 
       // Highlight active columns
@@ -1755,19 +1800,19 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (school.address || school.tambon) {
         const fullAddr = `${school.address || ''} ม.${school.moo || '0'} ต.${school.tambon || ''} อ.${school.amphoe} จ.สกลนคร ${school.zipcode || ''}`.trim();
-        badges.push(`<span style="color: #475569;">📍 ${fullAddr}</span>`);
+        badges.push(`<span style="color: #475569;">${window.dmcSvg('pin', 14)} ${fullAddr}</span>`);
       }
       if (school.distanceKm) {
-        badges.push(`<span style="background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 4px;">🚗 ห่างจาก สพท. <strong>${school.distanceKm} กม.</strong></span>`);
+        badges.push(`<span style="background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 4px;">${window.dmcSvg('car', 14)} ห่างจาก สพท. <strong>${school.distanceKm} กม.</strong></span>`);
       }
       if (school.project) {
-        badges.push(`<span style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 2px 8px; border-radius: 4px; font-weight: 600;">🏅 ${school.project}</span>`);
+        badges.push(`<span style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 2px 8px; border-radius: 4px; font-weight: 600;">${window.dmcSvg('award', 14)} ${school.project}</span>`);
       }
       if (school.tel) {
-        badges.push(`<a href="tel:${school.tel}" style="background: #e0e7ff; color: #1e3a8a; padding: 2px 8px; border-radius: 4px; text-decoration: none; font-weight: 600;">📞 โทร: ${school.tel}</a>`);
+        badges.push(`<a href="tel:${school.tel}" style="background: #e0e7ff; color: #1e3a8a; padding: 2px 8px; border-radius: 4px; text-decoration: none; font-weight: 600;"> โทร: ${school.tel}</a>`);
       }
       if (school.website) {
-        badges.push(`<a href="${school.website}" target="_blank" rel="noopener" style="background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; text-decoration: none; font-weight: 600;">🌐 เว็บไซต์โรงเรียน</a>`);
+        badges.push(`<a href="${school.website}" target="_blank" rel="noopener" style="background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; text-decoration: none; font-weight: 600;">${window.dmcSvg('globe', 14)} เว็บไซต์โรงเรียน</a>`);
       }
       officialBar.innerHTML = badges.join('');
     }
@@ -2093,7 +2138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const chartTitleEl = document.getElementById('comparisonBarChartTitle');
     if (chartTitleEl) {
-      chartTitleEl.innerHTML = `📊 กราฟแท่งเปรียบเทียบสัดส่วนนักเรียนรายชั้นเรียน (${targetLabel}) (ม.1 - ม.6)`;
+      chartTitleEl.innerHTML = `${window.dmcSvg('chart', 15)} กราฟแท่งเปรียบเทียบสัดส่วนนักเรียนรายชั้นเรียน (${targetLabel}) (ม.1 - ม.6)`;
     }
 
     // Update School A Card
@@ -2226,7 +2271,7 @@ document.addEventListener('DOMContentLoaded', () => {
         {
           name: '8. ระยะห่างทางภูมิศาสตร์ (GIS Haversine)',
           valA: distKm !== null ? `ห่างกัน <strong>${distKm.toFixed(1)} กม.</strong>` : 'ไม่พบพิกัด',
-          valB: distKm !== null ? (distKm < 15 ? '🟢 เขตบริการใกล้เคียง' : (distKm < 35 ? '🟡 โซนกลาง' : '🔵 โซนห่างไกล')) : '-',
+          valB: distKm !== null ? (distKm < 15 ? `${window.dmcSvg("dotGreen", 12)} เขตบริการใกล้เคียง` : (distKm < 35 ? `${window.dmcSvg("dotAmber", 12)} โซนกลาง` : `${window.dmcSvg("dotBlue", 12)} โซนห่างไกล`)) : '-',
           winner: 'neutral'
         }
       ];
@@ -2252,14 +2297,14 @@ document.addEventListener('DOMContentLoaded', () => {
       let synergyText = '';
 
       if (statsA.sizeText === statsB.sizeText) {
-        synergyType = `🤝 คู่สถานศึกษาขนาดเดียวกัน (${statsA.sizeText} vs ${statsB.sizeText})`;
+        synergyType = `${window.dmcSvg('users', 14)} คู่สถานศึกษาขนาดเดียวกัน (${statsA.sizeText} vs ${statsB.sizeText})`;
         synergyText = `ทั้งสองโรงเรียนมีขนาดชั้นเรียนและบริบทการจัดการศึกษาที่ใกล้เคียงกัน เหมาะสำหรับ **การสร้างเครือข่ายแลกเปลี่ยนเรียนรู้ (Peer-to-Peer Learning Community)** และร่วมทดสอบนวัตกรรมการสอนแบบคู่ขนาน`;
       } else if ((statsA.sizeText === 'XL' && (statsB.sizeText === 'S' || statsB.sizeText === 'M')) ||
                  (statsB.sizeText === 'XL' && (statsA.sizeText === 'S' || statsA.sizeText === 'M'))) {
-        synergyType = `🏛️ โมเดลพี่เลี้ยงคู่พัฒนา (Big Brother / Mentor Network)`;
+        synergyType = `${window.dmcSvg('school', 14)} โมเดลพี่เลี้ยงคู่พัฒนา (Big Brother / Mentor Network)`;
         synergyText = `ความแตกต่างของขนาดโรงเรียนเปิดโอกาสเชิงยุทธศาสตร์ในการจัดทำ **ข้อตกลงความร่วมมือแบบพี่เลี้ยงวิชาการ** โดยโรงเรียนขนาดใหญ่พิเศษสามารถแบ่งปันสื่อการสอนดิจิทัล และเป็นศูนย์ฝึกอบรมครูเฉพาะทางให้แก่โรงเรียนคู่พัฒนา`;
       } else {
-        synergyType = `🌐 เครือข่ายพัฒนาคุณภาพข้ามขนาดสถานศึกษา`;
+        synergyType = `${window.dmcSvg('globe', 14)} เครือข่ายพัฒนาคุณภาพข้ามขนาดสถานศึกษา`;
         synergyText = `การประสานความร่วมมือระหว่างโรงเรียนทั้งสองจะช่วยสร้างสมดุลการรับนักเรียนและกระจายโอกาสทางการศึกษาในพื้นที่`;
       }
 
@@ -2279,10 +2324,10 @@ document.addEventListener('DOMContentLoaded', () => {
           <strong style="color: #1e40af;">${synergyType}:</strong> ${synergyText}
         </div>
         <div style="margin-bottom: 6px; color: #475569;">
-          📍 <strong>มิติด้านระยะทาง:</strong> ${geoNote}
+          ${window.dmcSvg('pin', 14)} <strong>มิติด้านระยะทาง:</strong> ${geoNote}
         </div>
         <div style="color: #047857; font-weight: 500;">
-          🎯 <strong>ข้อเสนอแนะเชิงนโยบาย ผอ.เขต:</strong> ควรรวมงบประมาณอุดหนุนเพื่อยกระดับผลสัมฤทธิ์ทางการศึกษา และนำจุดเด่นของโรงเรียนที่มีอัตราคงอยู่สูงกว่า (${retRateA >= retRateB ? getSchoolDisplayName(schA) : getSchoolDisplayName(schB)}) มาเป็นถอดบทเรียนขยายผล (Best Practice) สู่โรงเรียนคู่เทียบ
+          ${window.dmcSvg('target', 14)} <strong>ข้อเสนอแนะเชิงนโยบาย ผอ.เขต:</strong> ควรรวมงบประมาณอุดหนุนเพื่อยกระดับผลสัมฤทธิ์ทางการศึกษา และนำจุดเด่นของโรงเรียนที่มีอัตราคงอยู่สูงกว่า (${retRateA >= retRateB ? getSchoolDisplayName(schA) : getSchoolDisplayName(schB)}) มาเป็นถอดบทเรียนขยายผล (Best Practice) สู่โรงเรียนคู่เทียบ
         </div>
       `;
     }
@@ -2526,30 +2571,30 @@ document.addEventListener('DOMContentLoaded', () => {
       if (diff >= 0) totalZeroCount++;
 
       let riskLevel = 'NORMAL';
-      let riskBadge = '<span class="trend-badge positive" style="font-size: 11px;">🟢 ปกติ</span>';
+      let riskBadge = `<span class="trend-badge positive" style="font-size: 11px;">${window.dmcSvg("dotGreen", 12)} ปกติ</span>`;
       let policyAdvice = 'การคงอยู่ของนักเรียนอยู่ในเกณฑ์ปกติ';
 
       if (diff < 0) {
         if (pctChange < -1.5) {
           riskLevel = 'CRITICAL';
-          riskBadge = '<span class="trend-badge negative" style="font-size: 11px; background: rgba(197, 34, 31, 0.12); color: var(--color-error); font-weight: 700;">🔴 เสี่ยงวิกฤต</span>';
+          riskBadge = '<span class="trend-badge negative" style="font-size: 11px; background: rgba(197, 34, 31, 0.12); color: var(--color-error); font-weight: 700;"> เสี่ยงวิกฤต</span>';
           policyAdvice = 'เร่งลงพื้นที่เยี่ยมบ้าน / ประสานกลุ่มส่งเสริมฯ ติดตามรายคน';
         } else if (pctChange <= -0.5) {
           riskLevel = 'WARNING';
-          riskBadge = '<span class="trend-badge warning" style="font-size: 11px; background: rgba(194, 142, 56, 0.15); color: var(--color-gold); font-weight: 600;">🟡 เสี่ยงปานกลาง</span>';
+          riskBadge = `<span class="trend-badge warning" style="font-size: 11px; background: rgba(194, 142, 56, 0.15); color: var(--color-gold); font-weight: 600;">${window.dmcSvg("dotAmber", 12)} เสี่ยงปานกลาง</span>`;
           policyAdvice = 'เฝ้าระวังเด็กย้ายถิ่นฐานตามฤดูกาล / ตรวจสอบชื่อในระบบ';
         } else {
           riskLevel = 'NORMAL';
-          riskBadge = '<span class="trend-badge stable" style="font-size: 11px;">🟡 เล็กน้อย</span>';
+          riskBadge = `<span class="trend-badge stable" style="font-size: 11px;">${window.dmcSvg("dotAmber", 12)} เล็กน้อย</span>`;
           policyAdvice = 'แนวโน้มการย้ายเข้า-ออกตามปกติ';
         }
       } else if (diff > 0) {
         riskLevel = 'EXCELLENT';
-        riskBadge = '<span class="trend-badge positive" style="font-size: 11px; background: rgba(19, 115, 51, 0.12); color: var(--color-success); font-weight: 700;">🟢 ยอดเพิ่มขึ้น</span>';
+        riskBadge = `<span class="trend-badge positive" style="font-size: 11px; background: rgba(19, 115, 51, 0.12); color: var(--color-success); font-weight: 700;">${window.dmcSvg("dotGreen", 12)} ยอดเพิ่มขึ้น</span>`;
         policyAdvice = 'โรงเรียนดึงดูดนักเรียนได้ดี มีการย้ายเข้าเพิ่ม';
       } else {
         riskLevel = 'EXCELLENT';
-        riskBadge = '<span class="trend-badge positive" style="font-size: 11px; background: rgba(19, 115, 51, 0.12); color: var(--color-success); font-weight: 600;">🟢 คงที่ 100%</span>';
+        riskBadge = `<span class="trend-badge positive" style="font-size: 11px; background: rgba(19, 115, 51, 0.12); color: var(--color-success); font-weight: 600;">${window.dmcSvg("dotGreen", 12)} คงที่ 100%</span>`;
         policyAdvice = 'รักษานักเรียนไว้ได้ครบถ้วน 100% (Zero Loss)';
       }
 
@@ -2569,30 +2614,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (retentionCurrentMode === 'semester_69') {
-      title1 = '🚨 8 อันดับโรงเรียนที่นักเรียนลดลงสูงสุด (ปี 2569 เทอม 1 ➔ 2)';
-      title2 = '📊 การเปลี่ยนแปลงนักเรียนแยกตามระดับชั้น (ปี 2569)';
-      periodLabel1 = '2569 เทอม 1 ➔ 2569 เทอม 2';
+      title1 = `${window.dmcSvg("alert", 15)} 8 อันดับโรงเรียนที่นักเรียนลดลงสูงสุด (ปี 2569 เทอม 1 → 2)`;
+      title2 = `${window.dmcSvg("chart", 15)} การเปลี่ยนแปลงนักเรียนแยกตามระดับชั้น (ปี 2569)`;
+      periodLabel1 = '2569 เทอม 1 → 2569 เทอม 2';
       periodLabel2 = '2569 เทอม 1 vs เทอม 2';
       baseColName = 'เทอม 1/69 (คน)';
       targetColName = 'เทอม 2/69 (คน)';
     } else if (retentionCurrentMode === 'semester_68') {
-      title1 = '🚨 8 อันดับโรงเรียนที่นักเรียนลดลงสูงสุด (ปี 2568 เทอม 1 ➔ 2)';
-      title2 = '📊 การเปลี่ยนแปลงนักเรียนแยกตามระดับชั้น (ปี 2568)';
-      periodLabel1 = '2568 เทอม 1 ➔ 2568 เทอม 2';
+      title1 = `${window.dmcSvg("alert", 15)} 8 อันดับโรงเรียนที่นักเรียนลดลงสูงสุด (ปี 2568 เทอม 1 → 2)`;
+      title2 = `${window.dmcSvg("chart", 15)} การเปลี่ยนแปลงนักเรียนแยกตามระดับชั้น (ปี 2568)`;
+      periodLabel1 = '2568 เทอม 1 → 2568 เทอม 2';
       periodLabel2 = '2568 เทอม 1 vs เทอม 2';
       baseColName = 'เทอม 1/68 (คน)';
       targetColName = 'เทอม 2/68 (คน)';
     } else if (retentionCurrentMode === 'transition_m34') {
-      title1 = '🚨 8 อันดับโรงเรียนที่มีอัตราการเรียนต่อ ม.4 ต่ำสุด';
-      title2 = '📊 เปรียบเทียบผู้จบ ม.3 (สิ้นปี 68) ➔ ผู้เข้าเรียน ม.4 (เทอม 1/69)';
-      periodLabel1 = 'จบ ม.3 ➔ เข้า ม.4';
+      title1 = `${window.dmcSvg("alert", 15)} 8 อันดับโรงเรียนที่มีอัตราการเรียนต่อ ม.4 ต่ำสุด`;
+      title2 = `${window.dmcSvg("chart", 15)} เปรียบเทียบผู้จบ ม.3 (สิ้นปี 68) → ผู้เข้าเรียน ม.4 (เทอม 1/69)`;
+      periodLabel1 = 'จบ ม.3 → เข้า ม.4';
       periodLabel2 = 'ระดับเขต สพม.สกลนคร';
       baseColName = 'จบ ม.3 (30 เม.ย. 69)';
       targetColName = 'เข้า ม.4 (10 มิ.ย. 69)';
     } else if (retentionCurrentMode === 'cohort_m12') {
-      title1 = '🚨 8 อันดับโรงเรียนที่มีอัตราคงอยู่รุ่น ม.1 ➔ ม.2 ต่ำสุด';
-      title2 = '📊 การติดตามรุ่น Cohort: ม.1 (ปี 68) ➔ ม.2 (ปี 69)';
-      periodLabel1 = 'ม.1/68 ➔ ม.2/69';
+      title1 = `${window.dmcSvg("alert", 15)} 8 อันดับโรงเรียนที่มีอัตราคงอยู่รุ่น ม.1 → ม.2 ต่ำสุด`;
+      title2 = `${window.dmcSvg("chart", 15)} การติดตามรุ่น Cohort: ม.1 (ปี 68) → ม.2 (ปี 69)`;
+      periodLabel1 = 'ม.1/68 → ม.2/69';
       periodLabel2 = 'ระดับเขต สพม.สกลนคร';
       baseColName = 'ม.1 (10 มิ.ย. 68)';
       targetColName = 'ม.2 (10 มิ.ย. 69)';
@@ -2635,7 +2680,7 @@ document.addEventListener('DOMContentLoaded', () => {
         rateDiffEl.textContent = 'เรียนต่อ ม.ปลาย 90.75%';
         rateDiffEl.className = 'trend-badge positive';
       } else {
-        rateDiffEl.textContent = 'คงอยู่รุ่น ม.1➔ม.2';
+        rateDiffEl.textContent = 'คงอยู่รุ่น ม.1→ม.2';
         rateDiffEl.className = 'trend-badge positive';
       }
     }
@@ -3044,7 +3089,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const activePeriodLabel = document.getElementById('districtActivePeriodLabel');
     if (activePeriodLabel) {
-      activePeriodLabel.textContent = `ข้อมูล: ${baseLabel} ➔ ${targetLabel}`;
+      activePeriodLabel.textContent = `ข้อมูล: ${baseLabel} → ${targetLabel}`;
     }
 
     const thName = document.getElementById('thDistName');
@@ -3230,7 +3275,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const rows = [
       [`รายงานสถิติข้อมูลเชิงพื้นที่และ${viewName} - สพม.สกลนคร`],
-      ['รอบเวลาที่เปรียบเทียบ:', `${baseLabel} ➔ ${targetLabel}`],
+      ['รอบเวลาที่เปรียบเทียบ:', `${baseLabel} → ${targetLabel}`],
       ['วันที่จัดทำรายงาน:', new Date().toLocaleDateString('th-TH')],
       [],
       ['ลำดับ', viewName, 'จำนวนโรงเรียน (แห่ง)', `นักเรียน (${baseLabel})`, `นักเรียน (${targetLabel})`, 'ผลต่าง (คน)', 'การเปลี่ยนแปลง (%)', 'ห้องเรียน', 'นร./ห้อง เฉลี่ย', 'โรงเรียนแกนนำ (Hub School)']
@@ -3775,7 +3820,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const mult = 1.0 + budgetSimMultiplier;
 
-    function compute3TierBudget(stdMTon, stdMPlai, cctRate, multiplier) {
+    function compute3TierBudget(stdMTon, stdMPlai, cctRate, multiplier, actualCctCount = null) {
       const stdTotal = stdMTon + stdMPlai;
       const grantMTon = Math.round(stdMTon * 3800 * multiplier);
       const grantMPlai = Math.round(stdMPlai * 4300 * multiplier);
@@ -3785,7 +3830,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const freeUniform = Math.round((stdMTon * 500 + stdMPlai * 550) * multiplier);
       const freeActivity = Math.round((stdMTon * 950 + stdMPlai * 1020) * multiplier);
       const freeTotal = freeBook + freeSupply + freeUniform + freeActivity;
-      const cctStudents = Math.round(stdTotal * cctRate);
+      const cctStudents = (actualCctCount !== null && actualCctCount !== undefined) ? actualCctCount : Math.round(stdTotal * cctRate);
       const cctGrant = Math.round(cctStudents * 3000 * multiplier);
       const grandPackage = grantTotal + freeTotal + cctGrant;
       return {
@@ -3796,6 +3841,33 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
+    const hasActualCct = typeof EXTERNAL_GROUNDING_META !== 'undefined' && EXTERNAL_GROUNDING_META?.cct?.source === 'actual';
+    const resBadge = document.getElementById('resourceDataSourceBadge');
+    if (resBadge) {
+      if (hasActualCct) {
+        resBadge.textContent = 'ข้อมูลจริง กสศ. (cct_actual.csv)';
+        resBadge.style.background = '#dcfce7';
+        resBadge.style.color = '#166534';
+      } else {
+        resBadge.textContent = 'ค่าประมาณการจำลอง (Simulation)';
+        resBadge.style.background = '#fef3c7';
+        resBadge.style.color = '#92400e';
+      }
+    }
+    const hasActualP6 = typeof EXTERNAL_GROUNDING_META !== 'undefined' && EXTERNAL_GROUNDING_META?.feederP6?.source === 'actual';
+    const fcBadge = document.getElementById('forecastDataSourceBadge');
+    if (fcBadge) {
+      if (hasActualP6) {
+        fcBadge.textContent = 'ข้อมูลจริง สพป. ป.6 (feeder_p6.csv)';
+        fcBadge.style.background = '#dcfce7';
+        fcBadge.style.color = '#166534';
+      } else {
+        fcBadge.textContent = 'ค่าประมาณการจากฐาน ม.1 เดิม (Simulation)';
+        fcBadge.style.background = '#fef3c7';
+        fcBadge.style.color = '#92400e';
+      }
+    }
+
     const records = DASHBOARD_DATA.map((s) => {
       const displayName = getSchoolDisplayName(s);
       const size = getSchoolSize(s);
@@ -3804,8 +3876,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const roomsTotal = pTarget?.total?.rooms || 0;
       const stdMTon = pTarget?.levels?.['มต้น']?.total || 0;
       const stdMPlai = pTarget?.levels?.['มปลาย']?.total || 0;
+      const actualCct = hasActualCct ? EXTERNAL_GROUNDING_META.cct.by_school?.[s.id] : null;
 
-      const b = compute3TierBudget(stdMTon, stdMPlai, budgetSimCctRate, mult);
+      const b = compute3TierBudget(stdMTon, stdMPlai, budgetSimCctRate, mult, actualCct);
       const {
         grantMTon, grantMPlai, grantTotal,
         freeBook, freeSupply, freeUniform, freeActivity, freeTotal,
@@ -3989,12 +4062,12 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
 
     if (crossings.length === 0) {
-      crossingEl.innerHTML = '✅ <strong>การเปลี่ยนเกณฑ์ขนาดสถานศึกษา สพฐ. ปี 2570:</strong> โรงเรียนทั้ง 45 แห่งยังคงอยู่ในเกณฑ์ขนาดเดิม (S ≤ 119 | M 120–719 | L 720–1,679 | XL ≥ 1,680)';
+      crossingEl.innerHTML = `${window.dmcSvg("check", 14)} <strong>การเปลี่ยนเกณฑ์ขนาดสถานศึกษา สพฐ. ปี 2570:</strong> โรงเรียนทั้ง 45 แห่งยังคงอยู่ในเกณฑ์ขนาดเดิม (S ≤ 119 | M 120–719 | L 720–1,679 | XL ≥ 1,680)`;
     } else {
       crossingEl.innerHTML = `
-        <div style="font-weight: 700; color: #b45309; margin-bottom: 6px;">⚠️ พบ ${crossings.length} โรงเรียนที่มีแนวโน้มเปลี่ยนเกณฑ์ขนาด สพฐ. ในปี 2570:</div>
+        <div style="font-weight: 700; color: #b45309; margin-bottom: 6px;">${window.dmcSvg('alert', 14)} พบ ${crossings.length} โรงเรียนที่มีแนวโน้มเปลี่ยนเกณฑ์ขนาด สพฐ. ในปี 2570:</div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          ${crossings.map(c => `<span style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 4px 10px; border-radius: 6px; font-weight: 600;">${c.name}: ${c.curSize} (${c.curTotal}) ➔ ${c.projSize} (${c.pTotal})</span>`).join('')}
+          ${crossings.map(c => `<span style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 4px 10px; border-radius: 6px; font-weight: 600;">${c.name}: ${c.curSize} (${c.curTotal}) → ${c.projSize} (${c.pTotal})</span>`).join('')}
         </div>
       `;
     }
@@ -4327,7 +4400,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const retData = getRetentionModeData();
     const retRows = [
       ['ระบบติดตามอัตราคงอยู่และสถิติ Zero Dropout - สพม.สกลนคร'],
-      ['รอบข้อมูลที่วิเคราะห์:', 'ปีการศึกษา 2569 (เทอม 1 ➔ เทอม 2)'],
+      ['รอบข้อมูลที่วิเคราะห์:', 'ปีการศึกษา 2569 (เทอม 1 → เทอม 2)'],
       [`วันที่ส่งออก: ${new Date().toLocaleDateString('th-TH')}`],
       [],
       ['ลำดับ', 'รหัสโรงเรียน', 'ชื่อโรงเรียน', 'อำเภอ', 'ขนาด', 'เทอม 1/69 (คน)', 'เทอม 2/69 (คน)', 'ผลต่าง (คน)', 'อัตราคงอยู่ (%)', 'อัตราเปลี่ยนแปลง (%)', 'ระดับความเสี่ยง (Risk Radar)', 'มาตรการแนะนำ']
@@ -4485,8 +4558,8 @@ document.addEventListener('DOMContentLoaded', () => {
         'นร. 68/3 (สิ้นปี)', 'ห้อง 68/3',
         'นร. 69/1', 'ห้อง 69/1',
         'นร. 69/2', 'ห้อง 69/2',
-        'ผลต่าง (69/1 ➔ 69/2)', '% เปลี่ยนแปลง (เทอม)',
-        'ผลต่าง (68/1 ➔ 69/2)', '% เปลี่ยนแปลง (2 ปี)'
+        'ผลต่าง (69/1 → 69/2)', '% เปลี่ยนแปลง (เทอม)',
+        'ผลต่าง (68/1 → 69/2)', '% เปลี่ยนแปลง (2 ปี)'
       ]
     ];
 
@@ -4731,7 +4804,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const rows = [
         ['ศูนย์สารสนเทศและระบบวิเคราะห์เปรียบเทียบสถิตินักเรียน สพม.สกลนคร (DMC Hub)'],
-        [`รายงานเปรียบเทียบสถิตินักเรียนและห้องเรียน: ${bName} ➔ ${tName}`],
+        [`รายงานเปรียบเทียบสถิตินักเรียนและห้องเรียน: ${bName} → ${tName}`],
         [`วันที่ส่งออกข้อมูล: ${new Date().toLocaleDateString('th-TH')} | จำนวนโรงเรียน: 45 โรงเรียน`],
         [],
         [
@@ -4813,8 +4886,8 @@ document.addEventListener('DOMContentLoaded', () => {
           'นร. 68/3 (สิ้นปี)', 'ห้อง 68/3',
           'นร. 69/1', 'ห้อง 69/1',
           'นร. 69/2', 'ห้อง 69/2',
-          'ผลต่าง (69/1 ➔ 69/2)', '% เปลี่ยนแปลง (เทอม)',
-          'ผลต่าง (68/1 ➔ 69/2)', '% เปลี่ยนแปลง (2 ปี)'
+          'ผลต่าง (69/1 → 69/2)', '% เปลี่ยนแปลง (เทอม)',
+          'ผลต่าง (68/1 → 69/2)', '% เปลี่ยนแปลง (2 ปี)'
         ]
       ];
 

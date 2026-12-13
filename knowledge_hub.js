@@ -57,6 +57,28 @@
     return text ? JSON.parse(text) : true;
   }
 
+  async function supaAuthRest(method, path, bodyObj) {
+    const jwt = window.dmcSupaAuth?.getToken() || '';
+    const headers = {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${jwt}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      method,
+      headers,
+      body: bodyObj ? JSON.stringify(bodyObj) : undefined
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      let msg = text;
+      try { msg = JSON.parse(text).message || text; } catch (_) {}
+      throw new Error(msg || `HTTP ${res.status}`);
+    }
+    return text ? JSON.parse(text) : true;
+  }
+
   async function loadAllKnowledgeData() {
     const [ann, docs, faqs] = await Promise.all([
       supaSelect('dmc_announcements', 'is_pinned.desc,created_at.desc'),
@@ -245,7 +267,7 @@
       listEl.innerHTML = state.announcements.map(a => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:8px;">
           <div style="min-width:0;">
-            <div style="font-weight:700; color:#10233f; font-size:13px;">${a.is_pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
+            <div style="font-weight:700; color:#10233f; font-size:13px;">${a.is_pinned ? (window.dmcSvg ? window.dmcSvg('pin', 13) : '') : ''}${escapeHtml(a.title)}</div>
             <div style="font-size:11px; color:#64748b;">${escapeHtml(a.category)} ${a.deadline_date ? '• ปิดรอบ ' + escapeHtml(a.deadline_date) : ''}</div>
           </div>
           <button type="button" class="kh-admin-del-btn" data-table="dmc_announcements" data-id="${a.id}" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">ลบ</button>
@@ -255,7 +277,7 @@
       listEl.innerHTML = state.docs.map(d => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:8px;">
           <div style="min-width:0;">
-            <div style="font-weight:700; color:#10233f; font-size:13px;">📄 ${escapeHtml(d.title)}</div>
+            <div style="font-weight:700; color:#10233f; font-size:13px;">${window.dmcSvg ? window.dmcSvg('file', 13) : ''}${escapeHtml(d.title)}</div>
             <div style="font-size:11px; color:#64748b;">${escapeHtml(d.category)} • ปี ${escapeHtml(d.academic_year)}</div>
           </div>
           <button type="button" class="kh-admin-del-btn" data-table="dmc_docs" data-id="${d.id}" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">ลบ</button>
@@ -265,7 +287,7 @@
       listEl.innerHTML = state.faqs.map(f => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:8px;">
           <div style="min-width:0;">
-            <div style="font-weight:700; color:#10233f; font-size:13px;">❓ ${escapeHtml(f.question)}</div>
+            <div style="font-weight:700; color:#10233f; font-size:13px;">${window.dmcSvg ? window.dmcSvg('book', 13) : ''}${escapeHtml(f.question)}</div>
             <div style="font-size:11px; color:#64748b;">${escapeHtml(f.category)} • ${escapeHtml(f.reference_source)}</div>
           </div>
           <button type="button" class="kh-admin-del-btn" data-table="dmc_faqs" data-id="${f.id}" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;">ลบ</button>
@@ -379,16 +401,23 @@
       formAnn.addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
-          await supaRpc('dmc_admin_save_announcement', {
-            p_pin: state.adminPin,
-            p_id: null,
-            p_title: document.getElementById('khAnnTitle').value,
-            p_body: document.getElementById('khAnnBody').value,
-            p_category: document.getElementById('khAnnCategory').value,
-            p_deadline_date: document.getElementById('khAnnDeadline').value || null,
-            p_link_url: document.getElementById('khAnnLink').value,
-            p_is_pinned: document.getElementById('khAnnPinned').checked
-          });
+          const row = {
+            title: document.getElementById('khAnnTitle').value,
+            body: document.getElementById('khAnnBody').value,
+            category: document.getElementById('khAnnCategory').value,
+            deadline_date: document.getElementById('khAnnDeadline').value || null,
+            link_url: document.getElementById('khAnnLink').value,
+            is_pinned: document.getElementById('khAnnPinned').checked
+          };
+          if (window.dmcSupaAuth?.getToken()) {
+            await supaAuthRest('POST', 'dmc_announcements', row);
+          } else {
+            await supaRpc('dmc_admin_save_announcement', {
+              p_pin: state.adminPin, p_id: null,
+              p_title: row.title, p_body: row.body, p_category: row.category,
+              p_deadline_date: row.deadline_date, p_link_url: row.link_url, p_is_pinned: row.is_pinned
+            });
+          }
           formAnn.reset();
           await loadAllKnowledgeData();
           renderAdminList();
@@ -405,15 +434,22 @@
       formDoc.addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
-          await supaRpc('dmc_admin_save_doc', {
-            p_pin: state.adminPin,
-            p_id: null,
-            p_title: document.getElementById('khDocTitle').value,
-            p_category: document.getElementById('khDocCategory').value,
-            p_academic_year: document.getElementById('khDocYear').value,
-            p_file_url: document.getElementById('khDocUrl').value,
-            p_description: document.getElementById('khDocDesc').value
-          });
+          const row = {
+            title: document.getElementById('khDocTitle').value,
+            category: document.getElementById('khDocCategory').value,
+            academic_year: document.getElementById('khDocYear').value,
+            file_url: document.getElementById('khDocUrl').value,
+            description: document.getElementById('khDocDesc').value
+          };
+          if (window.dmcSupaAuth?.getToken()) {
+            await supaAuthRest('POST', 'dmc_docs', row);
+          } else {
+            await supaRpc('dmc_admin_save_doc', {
+              p_pin: state.adminPin, p_id: null,
+              p_title: row.title, p_category: row.category, p_academic_year: row.academic_year,
+              p_file_url: row.file_url, p_description: row.description
+            });
+          }
           formDoc.reset();
           await loadAllKnowledgeData();
           renderAdminList();
@@ -430,15 +466,22 @@
       formFaq.addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
-          await supaRpc('dmc_admin_save_faq', {
-            p_pin: state.adminPin,
-            p_id: null,
-            p_question: document.getElementById('khFaqQ').value,
-            p_answer: document.getElementById('khFaqA').value,
-            p_category: document.getElementById('khFaqCat').value,
-            p_tags: document.getElementById('khFaqTags').value,
-            p_reference_source: document.getElementById('khFaqRef').value
-          });
+          const row = {
+            question: document.getElementById('khFaqQ').value,
+            answer: document.getElementById('khFaqA').value,
+            category: document.getElementById('khFaqCat').value,
+            tags: document.getElementById('khFaqTags').value,
+            reference_source: document.getElementById('khFaqRef').value
+          };
+          if (window.dmcSupaAuth?.getToken()) {
+            await supaAuthRest('POST', 'dmc_faqs', row);
+          } else {
+            await supaRpc('dmc_admin_save_faq', {
+              p_pin: state.adminPin, p_id: null,
+              p_question: row.question, p_answer: row.answer, p_category: row.category,
+              p_tags: row.tags, p_reference_source: row.reference_source
+            });
+          }
           formFaq.reset();
           await loadAllKnowledgeData();
           renderAdminList();
@@ -454,11 +497,15 @@
       const btn = e.target.closest('.kh-admin-del-btn');
       if (!btn) return;
       try {
-        await supaRpc('dmc_admin_delete_item', {
-          p_pin: state.adminPin,
-          p_table: btn.dataset.table,
-          p_id: Number(btn.dataset.id)
-        });
+        if (window.dmcSupaAuth?.getToken()) {
+          await supaAuthRest('DELETE', `${btn.dataset.table}?id=eq.${encodeURIComponent(btn.dataset.id)}`);
+        } else {
+          await supaRpc('dmc_admin_delete_item', {
+            p_pin: state.adminPin,
+            p_table: btn.dataset.table,
+            p_id: Number(btn.dataset.id)
+          });
+        }
         await loadAllKnowledgeData();
         renderAdminList();
         renderActivePublicTab();

@@ -176,16 +176,16 @@
       // Rich Popup
       const projBadge = school.project ? `
         <span class="school-popup-tag" style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 10.5px;">
-          🏅 ${school.project}
+          ${window.dmcSvg('award', 14)} ${school.project}
         </span>
       ` : '';
 
       const contactRow = `
         <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2e8f0; font-size: 11.5px; color: #475569; display: flex; flex-direction: column; gap: 3px;">
-          <div>📍 ต.${school.tambon || ''} อ.${school.amphoe} ${school.distanceKm ? `(ห่าง สพท. <strong>${school.distanceKm} กม.</strong>)` : ''}</div>
+          <div>${window.dmcSvg('pin', 14)} ต.${school.tambon || ''} อ.${school.amphoe} ${school.distanceKm ? `(ห่าง สพท. <strong>${school.distanceKm} กม.</strong>)` : ''}</div>
           <div style="display: flex; gap: 6px; align-items: center; margin-top: 3px; flex-wrap: wrap;">
-            ${school.tel ? `<a href="tel:${school.tel}" style="color: #1e3a8a; background: #e0e7ff; padding: 2px 6px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 11px;">📞 ${school.tel}</a>` : ''}
-            ${school.website ? `<a href="${school.website}" target="_blank" rel="noopener" style="color: #047857; background: #d1fae5; padding: 2px 6px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 11px;">🌐 เว็บไซต์ รร.</a>` : ''}
+            ${school.tel ? `<a href="tel:${school.tel}" style="color: #1e3a8a; background: #e0e7ff; padding: 2px 6px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 11px;"> ${school.tel}</a>` : ''}
+            ${school.website ? `<a href="${school.website}" target="_blank" rel="noopener" style="color: #047857; background: #d1fae5; padding: 2px 6px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 11px;">${window.dmcSvg('globe', 14)} เว็บไซต์ รร.</a>` : ''}
           </div>
         </div>
       `;
@@ -208,7 +208,7 @@
           </div>
           ${contactRow}
           <button class="school-popup-btn" style="margin-top: 8px;" onclick="window.openSchoolDetailModal && window.openSchoolDetailModal('${school.id}')">
-            🔍 เปิดแฟ้มประวัติ 360° (Dossier)
+            ${window.dmcSvg('search', 14)} เปิดแฟ้มประวัติ 360° (Dossier)
           </button>
         </div>
       `;
@@ -670,7 +670,7 @@
         const text = document.getElementById('speechContentDisplay').innerText;
         navigator.clipboard.writeText(text).then(() => {
           const originalText = btnCopySpeechBtn.innerHTML;
-          btnCopySpeechBtn.innerHTML = '✅ คัดลอกสำเร็จแล้ว!';
+          btnCopySpeechBtn.innerHTML = `${window.dmcSvg("check", 14)} คัดลอกสำเร็จแล้ว!`;
           btnCopySpeechBtn.style.background = '#047857';
           setTimeout(() => {
             btnCopySpeechBtn.innerHTML = originalText;
@@ -877,7 +877,7 @@
       elShiftVal.textContent = `${netDiff >= 0 ? '+' : ''}${netDiff.toLocaleString()} คน (${netDiff >= 0 ? '+' : ''}${netPct}%)`;
       elShiftVal.style.color = netDiff >= 0 ? '#16a34a' : '#b91c1c';
     }
-    if (elShiftSub) elShiftSub.textContent = `${valStart.toLocaleString()} ➔ ${valEnd.toLocaleString()} คน`;
+    if (elShiftSub) elShiftSub.textContent = `${valStart.toLocaleString()} → ${valEnd.toLocaleString()} คน`;
 
     const elMidVal = document.getElementById('longMidYearVal');
     const elMidSub = document.getElementById('longMidYearSub');
@@ -892,7 +892,7 @@
       elSummerVal.textContent = `${summerIntake >= 0 ? '+' : ''}${summerIntake.toLocaleString()} คน`;
       elSummerVal.style.color = summerIntake >= 0 ? '#16a34a' : '#b91c1c';
     }
-    if (elSummerSub) elSummerSub.textContent = `สิ้นปี 68 (${dataPoints[2].toLocaleString()}) ➔ เปิดปี 69 (${dataPoints[3].toLocaleString()})`;
+    if (elSummerSub) elSummerSub.textContent = `สิ้นปี 68 (${dataPoints[2].toLocaleString()}) → เปิดปี 69 (${dataPoints[3].toLocaleString()})`;
 
     const elRoomsVal = document.getElementById('longRoomsVal');
     const elRoomsSub = document.getElementById('longRoomsSub');
@@ -1015,9 +1015,9 @@
       const validC = [c1, c2, c4, c5].filter(x => x > 0);
       const avgRetention = validC.length > 0 ? (validC.reduce((a, b) => a + b, 0) / validC.length) : 100;
 
-      let badge = '<span class="badge" style="background: #dcfce7; color: #166534; font-size: 11px;">🌟 ดีเด่น (≥98%)</span>';
+      let badge = `<span class="badge" style="background: #dcfce7; color: #166534; font-size: 11px;">${window.dmcSvg("award", 14)} ดีเด่น (≥98%)</span>`;
       if (avgRetention < 92.0) {
-        badge = '<span class="badge" style="background: #ffedd5; color: #9a3412; font-size: 11px;">⚠️ ควรเฝ้าระวัง</span>';
+        badge = `<span class="badge" style="background: #ffedd5; color: #9a3412; font-size: 11px;">${window.dmcSvg("alert", 14)} ควรเฝ้าระวัง</span>`;
       } else if (avgRetention < 98.0) {
         badge = '<span class="badge" style="background: #e0f2fe; color: #075985; font-size: 11px;">มาตรฐาน</span>';
       }
@@ -1101,7 +1101,7 @@
           <div style="padding: 6px 0; border-bottom: 1px dashed var(--border-color);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
               <span style="font-weight: 600; color: var(--text-main);">${c.name} <span style="color: var(--text-muted); font-weight: 400;">(${c.count} ร.ร.)</span></span>
-              <span style="font-weight: 700; color: ${barColor};">${c.rate.toFixed(1)}% (${c.m3.toLocaleString()} ➔ ${c.m4.toLocaleString()})</span>
+              <span style="font-weight: 700; color: ${barColor};">${c.rate.toFixed(1)}% (${c.m3.toLocaleString()} → ${c.m4.toLocaleString()})</span>
             </div>
             <div style="height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden;">
               <div style="width: ${barW}%; height: 100%; background: ${barColor}; border-radius: 999px;"></div>
@@ -1114,17 +1114,17 @@
       const lowTransition = [...m3m4Schools].sort((a, b) => a.rate - b.rate).slice(0, 4);
 
       watchlistEl.innerHTML = `
-        <div style="font-weight: 700; color: #15803d; font-size: 12px;">🌟 ดึงดูด/รักษาผู้เรียน ม.4 สูงสุด (Top 4)</div>
+        <div style="font-weight: 700; color: #15803d; font-size: 12px;">${window.dmcSvg('award', 14)} ดึงดูด/รักษาผู้เรียน ม.4 สูงสุด (Top 4)</div>
         ${topTransition.map(r => `
           <div style="display: flex; justify-content: space-between; padding: 4px 8px; background: #f0fdf4; border-radius: 6px;">
-            <span><strong>${r.name}</strong> (${r.m3} ➔ ${r.m4} คน)</span>
+            <span><strong>${r.name}</strong> (${r.m3} → ${r.m4} คน)</span>
             <span style="font-weight: 700; color: #16a34a;">${r.rate.toFixed(1)}%</span>
           </div>
         `).join('')}
-        <div style="font-weight: 700; color: #b45309; font-size: 12px; margin-top: 6px;">⚠️ กลุ่มรอยต่อ ม.3 ➔ ม.4 ลดลงมาก (แนะแนว/สายอาชีพ)</div>
+        <div style="font-weight: 700; color: #b45309; font-size: 12px; margin-top: 6px;">${window.dmcSvg('alert', 14)} กลุ่มรอยต่อ ม.3 → ม.4 ลดลงมาก (แนะแนว/สายอาชีพ)</div>
         ${lowTransition.map(r => `
           <div style="display: flex; justify-content: space-between; padding: 4px 8px; background: #fffbeb; border-radius: 6px;">
-            <span><strong>${r.name}</strong> (${r.m3} ➔ ${r.m4} คน)</span>
+            <span><strong>${r.name}</strong> (${r.m3} → ${r.m4} คน)</span>
             <span style="font-weight: 700; color: #d97706;">${r.rate.toFixed(1)}% (${r.diff})</span>
           </div>
         `).join('')}
@@ -1251,7 +1251,7 @@
           <td style="text-align: center;"><span class="badge" style="${gradeStyle} font-weight: 700;">${r.grade}</span></td>
           <td style="text-align: right; font-weight: 700; color: #1e3a8a; font-size: 13px;">${r.total}</td>
           <td style="text-align: center;">
-            <button class="primary-btn btn-sm" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;">เรดาร์ 🎯</button>
+            <button class="primary-btn btn-sm" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;">เปิดเรดาร์</button>
           </td>
         `;
 
@@ -1292,24 +1292,24 @@
 
       if (chipsBox) {
         chipsBox.innerHTML = `
-          <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px;">📈 <strong>เสถียรภาพ 5 รอบ:</strong> ${school.score_stability}/25</div>
-          <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px;">🛡️ <strong>Zero Dropout:</strong> ${school.score_retention}/25</div>
-          <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px;">🏫 <strong>บริหารชั้นเรียน:</strong> ${school.score_density}/20</div>
-          <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px;">👥 <strong>ดุลยภาพข้ามรุ่น:</strong> ${school.score_cohort}/15</div>
-          <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px; grid-column: span 2;">💰 <strong>เสถียรภาพงบประมาณ:</strong> ${school.score_resource}/15 คะแนน</div>
+          <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px;">${window.dmcSvg('trendUp', 14)} <strong>เสถียรภาพ 5 รอบ:</strong> ${school.score_stability}/25</div>
+          <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px;">${window.dmcSvg('shield', 14)} <strong>Zero Dropout:</strong> ${school.score_retention}/25</div>
+          <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px;">${window.dmcSvg('school', 14)} <strong>บริหารชั้นเรียน:</strong> ${school.score_density}/20</div>
+          <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px;">${window.dmcSvg('users', 14)} <strong>ดุลยภาพข้ามรุ่น:</strong> ${school.score_cohort}/15</div>
+          <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px; grid-column: span 2;">${window.dmcSvg('coins', 14)} <strong>เสถียรภาพงบประมาณ:</strong> ${school.score_resource}/15 คะแนน</div>
         `;
       }
 
       if (recBox) {
         let recommendation = '';
         if (school.grade === 'AAA') {
-          recommendation = `🌟 <strong>สถานะสุขภาวะระดับยอดเยี่ยม:</strong> มีเสถียรภาพประชากรสูงมาก การบริหารชั้นเรียนได้มาตรฐาน และอัตราคงอยู่นักเรียนดีเด่น แนะนำให้เป็นสถานศึกษาต้นแบบ (Role Model) ด้านการจัดการศึกษาในสหวิทยาเขต ${school.cluster}`;
+          recommendation = `${window.dmcSvg('award', 14)} <strong>สถานะสุขภาวะระดับยอดเยี่ยม:</strong> มีเสถียรภาพประชากรสูงมาก การบริหารชั้นเรียนได้มาตรฐาน และอัตราคงอยู่นักเรียนดีเด่น แนะนำให้เป็นสถานศึกษาต้นแบบ (Role Model) ด้านการจัดการศึกษาในสหวิทยาเขต ${school.cluster}`;
         } else if (school.grade === 'AA') {
-          recommendation = `🔵 <strong>สถานะสุขภาวะระดับดีมาก:</strong> ภาพรวมเข้มแข็งในระดับสูง แนะนำให้เพิ่มความเข้มข้นในการแนะแนวการศึกษาต่อ ม.3 สู่ ม.4 และการสร้างแรงจูงใจในการคงอยู่ของนักเรียน ม.ปลาย`;
+          recommendation = `${window.dmcSvg('dotBlue', 12)} <strong>สถานะสุขภาวะระดับดีมาก:</strong> ภาพรวมเข้มแข็งในระดับสูง แนะนำให้เพิ่มความเข้มข้นในการแนะแนวการศึกษาต่อ ม.3 สู่ ม.4 และการสร้างแรงจูงใจในการคงอยู่ของนักเรียน ม.ปลาย`;
         } else if (school.grade === 'A') {
-          recommendation = `🟡 <strong>สถานะสุขภาวะระดับมาตรฐาน:</strong> มีความมั่นคง แต่ควรเฝ้าระวังความผันผวนของจำนวนนักเรียนระหว่างภาคเรียน และการบริหารความจุห้องเรียนให้กระชับสมดุลยิ่งขึ้น`;
+          recommendation = `${window.dmcSvg('dotAmber', 12)} <strong>สถานะสุขภาวะระดับมาตรฐาน:</strong> มีความมั่นคง แต่ควรเฝ้าระวังความผันผวนของจำนวนนักเรียนระหว่างภาคเรียน และการบริหารความจุห้องเรียนให้กระชับสมดุลยิ่งขึ้น`;
         } else {
-          recommendation = `🟠 <strong>กลุ่มเฝ้าระวังพิเศษ (Watchlist):</strong> ต้องได้รับการหนุนเสริมทรัพยากรทางการศึกษาเร่งด่วน โดยเฉพาะการจับคู่โรงเรียนพี่เลี้ยง (School Pairing Mentorship) ภายใต้กลุ่มสหวิทยาเขต และการจัดสรรสื่อดิจิทัลการศึกษาทางไกลชดเชยอัตรากำลัง`;
+          recommendation = `${window.dmcSvg('dotOrange', 12)} <strong>กลุ่มเฝ้าระวังพิเศษ (Watchlist):</strong> ต้องได้รับการหนุนเสริมทรัพยากรทางการศึกษาเร่งด่วน โดยเฉพาะการจับคู่โรงเรียนพี่เลี้ยง (School Pairing Mentorship) ภายใต้กลุ่มสหวิทยาเขต และการจัดสรรสื่อดิจิทัลการศึกษาทางไกลชดเชยอัตรากำลัง`;
         }
         recBox.innerHTML = recommendation;
       }
@@ -1416,8 +1416,8 @@
       { title: 'ไทม์ไลน์ 5 รอบเวลา (Big Data)', desc: 'กราฟคลื่นความเคลื่อนไหว 5 จุดเวลา', tag: 'โมดูล', targetId: 'longitudinalSection' },
       { title: 'ติดตามรุ่นนักเรียน (Cohort Tracking)', desc: 'การเลื่อนชั้น ม.1 สู่ ม.6 ข้ามปี', tag: 'โมดูล', targetId: 'cohortSection' },
       { title: 'ดัชนีสุขภาวะ 45 ร.ร. (Health Index)', desc: 'เรดาร์ชาร์ต 100 คะแนนเต็ม 5 มิติ', tag: 'โมดูล', targetId: 'healthIndexSection' },
-      { title: 'สคริปต์รายงาน ผอ.เขต 🔒', desc: 'เครื่องมือสร้างสุนทรพจน์ทางการ กศจ./สพฐ.', tag: 'เครื่องมือ', targetId: 'openExecutiveSpeechBtn', isButton: true },
-      { title: 'AI Executive Policy Copilot 🔒', desc: 'ผู้ช่วยอัจฉริยะ ผอ.เขต (ต้องใส่รหัสผ่านผู้บริหาร)', tag: 'เครื่องมือ', targetId: 'menuAiCopilot', isButton: true },
+      { title: 'สคริปต์รายงาน ผอ.เขต', desc: 'เครื่องมือสร้างสุนทรพจน์ทางการ กศจ./สพฐ.', tag: 'เครื่องมือ', targetId: 'openExecutiveSpeechBtn', isButton: true },
+      { title: 'AI Executive Policy Copilot', desc: 'ผู้ช่วยอัจฉริยะ ผอ.เขต (ต้องใส่รหัสผ่านผู้บริหาร)', tag: 'เครื่องมือ', targetId: 'menuAiCopilot', isButton: true },
       { title: 'เส้นทางตรวจเยี่ยมโรงเรียน (Route Planner)', desc: 'ระบบวางแผนเส้นทางตรวจราชการและคำนวณเวลา', tag: 'เครื่องมือ', targetId: 'btnToggleRoutePlanner', isButton: true },
       { title: 'เอกสารสรุปหน้าเดียว A4 (One-Pager)', desc: 'พรีวิวและพิมพ์สรุปนโยบายหน้าเดียว A4', tag: 'เอกสาร', targetId: 'btnOpenOnePager', isButton: true }
     ];
@@ -1489,7 +1489,7 @@
         div.className = `cmd-item ${idx === 0 ? 'active' : ''}`;
         div.innerHTML = `
           <div class="cmd-item-left">
-            <span>${item.tag === 'โรงเรียน' ? '🏫' : (item.tag === 'สหวิทยาเขต' ? '📍' : (item.tag === 'เอกสาร' ? '📄' : '⚡'))}</span>
+            <span>${item.tag === 'โรงเรียน' ? window.dmcSvg('school', 14) : (item.tag === 'สหวิทยาเขต' ? window.dmcSvg('pin', 14) : (item.tag === 'เอกสาร' ? window.dmcSvg('file', 14) : window.dmcSvg('zap', 14)))}</span>
             <div>
               <div class="cmd-item-title">${item.title}</div>
               <div class="cmd-item-desc">${item.desc}</div>
@@ -1679,19 +1679,19 @@
         polyline.bindPopup(`
           <div style="font-family: 'Sarabun'; padding: 6px; min-width: 220px;">
             <div style="font-size: 13px; font-weight: 700; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 6px;">
-              🔗 พันธมิตรโรงเรียนคุณภาพคู่พัฒนา (Synergy)
+              ${window.dmcSvg('link', 14)} พันธมิตรโรงเรียนคุณภาพคู่พัฒนา (Synergy)
             </div>
             <div style="font-size: 12px; margin-bottom: 3px;">
-              🏛️ <strong>รร. พี่เลี้ยง:</strong> ${pair.mentorName} (${mSch && mSch.y69_2 ? mSch.y69_2.total.total.toLocaleString() : '-'} คน)
+              ${window.dmcSvg('school', 14)} <strong>รร. พี่เลี้ยง:</strong> ${pair.mentorName} (${mSch && mSch.y69_2 ? mSch.y69_2.total.total.toLocaleString() : '-'} คน)
             </div>
             <div style="font-size: 12px; margin-bottom: 3px;">
-              🤝 <strong>รร. คู่พัฒนา:</strong> ${pair.partnerName} (${pSch && pSch.y69_2 ? pSch.y69_2.total.total.toLocaleString() : '-'} คน)
+              ${window.dmcSvg('users', 14)} <strong>รร. คู่พัฒนา:</strong> ${pair.partnerName} (${pSch && pSch.y69_2 ? pSch.y69_2.total.total.toLocaleString() : '-'} คน)
             </div>
             <div style="font-size: 11.5px; color: #64748b; margin-bottom: 4px;">
-              📏 <strong>ระยะทางห่างกัน:</strong> ${distKm} กิโลเมตร
+              ${window.dmcSvg('map', 14)} <strong>ระยะทางห่างกัน:</strong> ${distKm} กิโลเมตร
             </div>
             <div style="font-size: 11.5px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px; border-radius: 4px; color: #334155;">
-              🎯 <strong>จุดเน้นความร่วมมือ:</strong> ${pair.focus}
+              ${window.dmcSvg('target', 14)} <strong>จุดเน้นความร่วมมือ:</strong> ${pair.focus}
             </div>
           </div>
         `);
@@ -1798,10 +1798,10 @@
           statusDot.className = 'status-dot online';
         }
         if (statusText) {
-          statusText.innerHTML = 'โหมด: 🟢 <strong>Google Gemini AI</strong> (ตอบได้ทุกเรื่อง & เจาะลึกฐาน DMC)';
+          statusText.innerHTML = `โหมด: ${window.dmcSvg("dotGreen", 12)} <strong>Google Gemini AI</strong> (ตอบได้ทุกเรื่อง & เจาะลึกฐาน DMC)`;
         }
         if (btnOpenSettings) {
-          btnOpenSettings.textContent = '⚙️ ตั้งค่าคีย์';
+          btnOpenSettings.textContent = 'ตั้งค่าคีย์';
           btnOpenSettings.className = 'btn-setup-gemini active-mode';
         }
         if (keyInput) {
@@ -1812,10 +1812,10 @@
           statusDot.className = 'status-dot offline';
         }
         if (statusText) {
-          statusText.innerHTML = 'โหมด: ⚪ <strong>Smart Offline Engine</strong> (วิเคราะห์ฐาน DMC 45 ร.ร.)';
+          statusText.innerHTML = `โหมด: ${window.dmcSvg("dotGray", 12)} <strong>Smart Offline Engine</strong> (วิเคราะห์ฐาน DMC 45 ร.ร.)`;
         }
         if (btnOpenSettings) {
-          btnOpenSettings.textContent = '⚡ เชื่อมต่อ Gemini AI';
+          btnOpenSettings.textContent = 'เชื่อมต่อ Gemini AI';
           btnOpenSettings.className = 'btn-setup-gemini';
         }
         if (keyInput) {
@@ -1862,8 +1862,8 @@
           toggleSettings(false);
           addMessage('bot', `
             <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px; border-radius: 8px; color: #166534; font-size: 12.5px;">
-              ✅ <strong>เชื่อมต่อ Google Gemini AI เรียบร้อยแล้ว!</strong><br>
-              ตอนนี้ AI Executive Copilot พร้อมตอบคำถามได้ทุกอย่าง ทุกหัวข้อ ไม่ว่าจะเป็นการวิเคราะห์ข้อมูล DMC, การกำหนดนโยบายการศึกษา, ร่างสปีช หรือคำถามทั่วไปในโลก เชิญพิมพ์สอบถามได้เลยครับ! 🚀
+              ${window.dmcSvg('check', 14)} <strong>เชื่อมต่อ Google Gemini AI เรียบร้อยแล้ว!</strong><br>
+              ตอนนี้ AI Executive Copilot พร้อมตอบคำถามได้ทุกอย่าง ทุกหัวข้อ ไม่ว่าจะเป็นการวิเคราะห์ข้อมูล DMC, การกำหนดนโยบายการศึกษา, ร่างสปีช หรือคำถามทั่วไปในโลก เชิญพิมพ์สอบถามได้เลยครับ! 
             </div>
           `);
         } catch (e) {
@@ -1882,7 +1882,7 @@
           toggleSettings(false);
           addMessage('bot', `
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; color: #475569; font-size: 12.5px;">
-              ℹ️ <strong>กลับสู่โหมด Smart Offline Engine</strong><br>
+              ℹ <strong>กลับสู่โหมด Smart Offline Engine</strong><br>
               ระบบจะตอบคำถามวิเคราะห์สถิติ 45 โรงเรียน และยุทธศาสตร์ 5 เสาหลักตามฐานข้อมูลในระบบตามปกติครับ
             </div>
           `);
@@ -1972,14 +1972,14 @@
           const content = card ? card.querySelector('.msg-content') : null;
           if (content) {
             navigator.clipboard.writeText(content.innerText).then(() => {
-              btn.textContent = '✓ คัดลอกแล้ว';
+              btn.textContent = 'คัดลอกแล้ว';
               btn.classList.add('copied');
               setTimeout(() => {
-                btn.textContent = '📋 คัดลอก';
+                btn.textContent = 'คัดลอก';
                 btn.classList.remove('copied');
               }, 2000);
             }).catch(() => {
-              btn.textContent = '✓ คัดลอกแล้ว';
+              btn.textContent = 'คัดลอกแล้ว';
             });
           }
         });
@@ -1996,14 +1996,14 @@
             <div class="copilot-msg-card">
               <div class="copilot-msg-header">
                 <div class="copilot-msg-author">
-                  <span class="copilot-bot-sparkle">✨</span>
+                  <span class="copilot-bot-sparkle">${window.dmcSvg('sparkles', 15)}</span>
                   <strong>AI Executive Copilot</strong>
                   <span class="copilot-engine-tag">DMC Engine</span>
                 </div>
-                <button type="button" class="btn-copy-bubble" title="คัดลอกข้อความ">📋 คัดลอก</button>
+                <button type="button" class="btn-copy-bubble" title="คัดลอกข้อความ">${window.dmcSvg('clipboard', 14)} คัดลอก</button>
               </div>
               <div class="msg-content">
-                สวัสดีครับท่านผู้อำนวยการและคณะทำงาน สพม.สกลนคร! 🙏 ผมคือ <strong>AI Executive Policy Copilot</strong> ผู้ช่วยสังเคราะห์ข้อมูลสารสนเทศทางการศึกษา<br><br>
+                สวัสดีครับท่านผู้อำนวยการและคณะทำงาน สพม.สกลนคร! ผมคือ <strong>AI Executive Policy Copilot</strong> ผู้ช่วยสังเคราะห์ข้อมูลสารสนเทศทางการศึกษา<br><br>
                 ล้างประวัติการสนทนาเรียบร้อยแล้วครับ เชิญพิมพ์คำถามเชิงนโยบายเพื่อเริ่มการวิเคราะห์ใหม่ได้ทันทีครับ!
               </div>
             </div>
@@ -2032,11 +2032,11 @@
           <div class="copilot-msg-card">
             <div class="copilot-msg-header">
               <div class="copilot-msg-author">
-                <span class="copilot-bot-sparkle">✨</span>
+                <span class="copilot-bot-sparkle">${window.dmcSvg('sparkles', 15)}</span>
                 <strong>AI Executive Copilot</strong>
                 <span class="copilot-engine-tag">${engineLabel}</span>
               </div>
-              <button type="button" class="btn-copy-bubble" title="คัดลอกข้อความ">📋 คัดลอก</button>
+              <button type="button" class="btn-copy-bubble" title="คัดลอกข้อความ">${window.dmcSvg('clipboard', 14)} คัดลอก</button>
             </div>
             <div class="msg-content">${text}</div>
           </div>
@@ -2222,7 +2222,7 @@ ${grounding}`;
           const fallbackAns = generateExecutiveAnswer(query);
           addMessage('bot', `
             <div style="font-size: 11.5px; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px;">
-              ⚠️ <strong>การเชื่อมต่อ Gemini AI ขัดข้อง:</strong> ${err.message}<br>
+              ${window.dmcSvg('alert', 14)} <strong>การเชื่อมต่อ Gemini AI ขัดข้อง:</strong> ${err.message}<br>
               <em>ระบบเปลี่ยนมาตอบด้วย Smart Local Engine อัตโนมัติ:</em>
             </div>
             ${fallbackAns}
@@ -2237,7 +2237,7 @@ ${grounding}`;
           const tip = `
             ${response}
             <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 11px; color: #64748b;">
-              💡 <em>ต้องการให้ Copilot ตอบคำถามได้ทุกอย่างในโลก หรือช่วยร่างสปีช/หนังสือราชการ? 
+              ${window.dmcSvg('sparkles', 14)} <em>ต้องการให้ Copilot ตอบคำถามได้ทุกอย่างในโลก หรือช่วยร่างสปีช/หนังสือราชการ? 
               <a href="#" class="inline-open-settings" style="color: #2563eb; text-decoration: underline; font-weight: 600;">คลิกเชื่อมต่อ Gemini AI ฟรีที่นี่</a></em>
             </div>
           `;
@@ -2262,9 +2262,9 @@ ${grounding}`;
       const greetings = ['คุณคือใคร', 'คุณเป็นใคร', 'ใครคือคุณ', 'ใครนะ', 'ผู้ช่วย', 'สวัสดี', 'hello', 'hi', 'ทำอะไรได้บ้าง', 'ช่วยอะไรได้', 'ความสามารถ', 'แนะนำตัว', 'copilot'];
       if (greetings.some(g => lower.includes(g))) {
         return `
-          🤖 <strong>สวัสดีครับท่านผู้บริหาร! กระผมคือ AI Executive Policy Copilot</strong><br>
+          ${window.dmcSvg('sparkles', 15)} <strong>สวัสดีครับท่านผู้บริหาร! กระผมคือ AI Executive Policy Copilot</strong><br>
           ผู้ช่วยอัจฉริยะสังเคราะห์สารสนเทศทางการศึกษา ประจำสำนักงานเขตพื้นที่การศึกษามัธยมศึกษาสกลนคร (สพม.สกลนคร) ขับเคลื่อนด้วยคลังข้อมูลสถิติ DMC เชิงลึก 5 รอบเวลา (ปี 2568 - 2569) ครอบคลุมทั้ง 45 สถานศึกษา<br><br>
-          🎯 <strong>ภารกิจและความสามารถหลักที่ท่านสามารถเรียกใช้ได้ทันที:</strong><br>
+          ${window.dmcSvg('target', 14)} <strong>ภารกิจและความสามารถหลักที่ท่านสามารถเรียกใช้ได้ทันที:</strong><br>
           • <strong>เจาะลึก 8 สหวิทยาเขต:</strong> พิมพ์ เช่น <em>"สหวิทยาเขตสกลราช"</em> หรือ <em>"สหวิทยาเขตดำรงธรรม"</em> เพื่อดูรายชื่อโรงเรียนและสถิตินักเรียนในสังกัด<br>
           • <strong>วิเคราะห์รายโรงเรียน:</strong> พิมพ์ เช่น <em>"วิเคราะห์ รร.สกลราช"</em> หรือ <em>"รร.คำเพิ่ม"</em> เพื่อดูสถิตินักเรียน ความหนาแน่นห้องเรียน และข้อเสนอเชิงนโยบาย<br>
           • <strong>คัดกรองตามอำเภอ:</strong> พิมพ์ เช่น <em>"อำเภอเมือง"</em> หรือ <em>"อ.พังโคน"</em> เพื่อดูโรงเรียนในพื้นที่<br>
@@ -2272,7 +2272,7 @@ ${grounding}`;
           • <strong>Zero Dropout & กลุ่มเสี่ยง:</strong> พิมพ์ <em>"กลุ่มเสี่ยงหลุด"</em> หรือ <em>"สุขภาวะ"</em> เพื่อดูดัชนีเฝ้าระวัง<br>
           • <strong>งบประมาณ & ไทม์ไลน์ 5 รอบ:</strong> พิมพ์ <em>"งบประมาณ"</em> หรือ <em>"ไทม์ไลน์ 5 รอบ"</em><br>
           • <strong>เส้นทางตรวจเยี่ยม:</strong> พิมพ์ <em>"เส้นทางตรวจเยี่ยม"</em> เพื่อดูระบบ Route Planner<br>
-          💡 <em>หากเชื่อมต่อ Gemini AI ฟรี จะสามารถสั่งร่างสุนทรพจน์หรือหนังสือราชการได้แบบไร้ขีดจำกัดครับ!</em>
+          ${window.dmcSvg('sparkles', 14)} <em>หากเชื่อมต่อ Gemini AI ฟรี จะสามารถสั่งร่างสุนทรพจน์หรือหนังสือราชการได้แบบไร้ขีดจำกัดครับ!</em>
         `;
       }
 
@@ -2306,13 +2306,13 @@ ${grounding}`;
             }).join('<br>');
 
             return `
-              🏛️ <strong>สารสนเทศ ${cName}:</strong><br>
+              ${window.dmcSvg('school', 14)} <strong>สารสนเทศ ${cName}:</strong><br>
               • <strong>จำนวนสถานศึกษา:</strong> ${clusterSchools.length} โรงเรียน<br>
               • <strong>ประชากรนักเรียนรวม (2/2569):</strong> <strong>${totalStd.toLocaleString()} คน</strong> (${totalRooms} ห้องเรียน)<br>
               • <strong>ความหนาแน่นเฉลี่ย:</strong> ${avgDensity} คน/ห้อง<br><br>
-              📋 <strong>รายชื่อโรงเรียนในสังกัด:</strong><br>
+              ${window.dmcSvg('clipboard', 14)} <strong>รายชื่อโรงเรียนในสังกัด:</strong><br>
               ${schoolListHtml}<br><br>
-              💡 <strong>ข้อเสนอแนะเชิงพื้นที่:</strong> ควรสื่อสารร่วมมือผ่านประธานสหวิทยาเขตเพื่อบูรณาการใช้ทรัพยากรครูและห้องปฏิบัติการร่วมกัน (Cluster Mentorship Model)
+              ${window.dmcSvg('sparkles', 14)} <strong>ข้อเสนอแนะเชิงพื้นที่:</strong> ควรสื่อสารร่วมมือผ่านประธานสหวิทยาเขตเพื่อบูรณาการใช้ทรัพยากรครูและห้องปฏิบัติการร่วมกัน (Cluster Mentorship Model)
             `;
           }
         }
@@ -2326,10 +2326,10 @@ ${grounding}`;
           }).join('<br>');
 
           return `
-            🌐 <strong>โครงสร้าง 8 สหวิทยาเขต สพม.สกลนคร:</strong><br>
+            ${window.dmcSvg('globe', 14)} <strong>โครงสร้าง 8 สหวิทยาเขต สพม.สกลนคร:</strong><br>
             ครอบคลุม 45 โรงเรียนมัธยมศึกษาใน 18 อำเภอ ดังนี้:<br><br>
             ${clusterSummary}<br><br>
-            👉 <em>ท่านสามารถพิมพ์ชื่อสหวิทยาเขตเฉพาะ เช่น "สหวิทยาเขตสกลราช" เพื่อเจาะลึกรายชื่อโรงเรียนได้ทันทีครับ</em>
+            <em>ท่านสามารถพิมพ์ชื่อสหวิทยาเขตเฉพาะ เช่น "สหวิทยาเขตสกลราช" เพื่อเจาะลึกรายชื่อโรงเรียนได้ทันทีครับ</em>
           `;
         }
       }
@@ -2343,10 +2343,10 @@ ${grounding}`;
             const totalStd = ampSchools.reduce((sum, s) => sum + (s.y69_2?.total?.total || 0), 0);
             const listHtml = ampSchools.map((s, i) => `${i + 1}. <strong>${s.name}</strong> (${(s.y69_2?.total?.total || 0).toLocaleString()} คน, ${s.cluster})`).join('<br>');
             return `
-              📍 <strong>สารสนเทศสถานศึกษา อ.${amp}:</strong><br>
+              ${window.dmcSvg('pin', 14)} <strong>สารสนเทศสถานศึกษา อ.${amp}:</strong><br>
               • <strong>จำนวนโรงเรียน:</strong> ${ampSchools.length} แห่ง<br>
               • <strong>นักเรียนรวม:</strong> ${totalStd.toLocaleString()} คน<br><br>
-              📋 <strong>รายชื่อโรงเรียน:</strong><br>
+              ${window.dmcSvg('clipboard', 14)} <strong>รายชื่อโรงเรียน:</strong><br>
               ${listHtml}
             `;
           }
@@ -2389,13 +2389,13 @@ ${grounding}`;
           const size = getSchoolSize(std);
 
           return `
-            📌 <strong>บทวิเคราะห์สารสนเทศ: ${s.name}</strong><br>
+            ${window.dmcSvg('pin', 14)} <strong>บทวิเคราะห์สารสนเทศ: ${s.name}</strong><br>
             • <strong>สังกัด:</strong> ${s.cluster || 'ทั่วไป'} (อ.${s.amphoe || ''})<br>
             • <strong>ขนาดสถานศึกษา:</strong> ขนาด ${size} (${std < 120 ? 'เล็ก' : size === 'M' ? 'กลาง' : size === 'L' ? 'ใหญ่' : 'ใหญ่พิเศษ'})<br>
             • <strong>จำนวนนักเรียนล่าสุด (2/2569):</strong> <strong>${std.toLocaleString()} คน</strong> (${rooms} ห้องเรียน)<br>
-            • <strong>ความหนาแน่นเฉลี่ย:</strong> ${ratio} คน/ห้อง ${ratio > 36 ? '⚠️ (ค่อนข้างแออัด)' : '✅ (ได้มาตรฐาน)'}<br>
+            • <strong>ความหนาแน่นเฉลี่ย:</strong> ${ratio} คน/ห้อง ${ratio > 36 ? `${window.dmcSvg("alert", 14)} (ค่อนข้างแออัด)` : `${window.dmcSvg("check", 14)} (ได้มาตรฐาน)`}<br>
             • <strong>อัตราเปลี่ยนแปลงระหว่างเทอม:</strong> ${drop >= 0 ? '+' : ''}${drop} คน (${drop < 0 ? 'เฝ้าระวัง Zero Dropout' : 'ยอดคงที่/เพิ่มขึ้น'})<br>
-            💡 <strong>ข้อเสนอแนะเชิงนโยบาย:</strong> ${
+            ${window.dmcSvg('sparkles', 14)} <strong>ข้อเสนอแนะเชิงนโยบาย:</strong> ${
               ratio > 36 ? 'ควรพิจารณาปรับแผนรับนักเรียน ม.1/ม.4 ปี 2570 เพื่อลดความแออัดของห้องเรียนให้อยู่ในเกณฑ์ 32-35 คน/ห้อง' :
               std < 150 ? 'จัดเป็นสถานศึกษาเปราะบาง ควรนำโมเดลโรงเรียนคุณภาพคู่พัฒนา (Mentorship) เข้ามาร่วมแชร์ทรัพยากร' :
               'ผลการดำเนินงานอยู่ในเกณฑ์มาตรฐาน รักษาเสถียรภาพและคุณภาพการเรียนรู้ต่อเนื่อง'
@@ -2407,12 +2407,12 @@ ${grounding}`;
       // 5. School Sizes Breakdown (สพฐ.)
       if (lower.includes('ขนาด') || lower.includes('เปราะบาง') || lower.includes('xl') || lower.includes('ไซส์')) {
         return `
-          🏫 <strong>สถานการณ์ขนาดโรงเรียนตามเกณฑ์ สพฐ. ล่าสุด (พฤษภาคม 2569):</strong><br>
+          ${window.dmcSvg('school', 14)} <strong>สถานการณ์ขนาดโรงเรียนตามเกณฑ์ สพฐ. ล่าสุด (พฤษภาคม 2569):</strong><br>
           • <strong>ขนาดเล็ก (≤ 119 คน):</strong> 0 โรงเรียนในเทอม 2/69 (รร.ลำปลาหางวิทยา มี 120 คน ขยับขึ้นขนาดกลางพอดี)<br>
           • <strong>ขนาดกลาง (120 - 719 คน):</strong> 26 โรงเรียน (9,320 คน)<br>
           • <strong>ขนาดใหญ่ (720 - 1,679 คน):</strong> 10 โรงเรียน (11,964 คน)<br>
           • <strong>ขนาดใหญ่พิเศษ (≥ 1,680 คน):</strong> 9 โรงเรียน (23,282 คน)<br>
-          ⚠️ <strong>กลุ่มเฝ้าระวังต่ำกว่า 150 คน:</strong> รร.ลำปลาหางวิทยา (120), รร.เทพสวัสดิ์วิทยา (124), รร.ท่าสงครามวิทยา (146) ควรขับเคลื่อนโมเดล <strong>โรงเรียนคุณภาพคู่พัฒนา (Mentorship Partner)</strong>
+          ${window.dmcSvg('alert', 14)} <strong>กลุ่มเฝ้าระวังต่ำกว่า 150 คน:</strong> รร.ลำปลาหางวิทยา (120), รร.เทพสวัสดิ์วิทยา (124), รร.ท่าสงครามวิทยา (146) ควรขับเคลื่อนโมเดล <strong>โรงเรียนคุณภาพคู่พัฒนา (Mentorship Partner)</strong>
         `;
       }
 
@@ -2420,17 +2420,17 @@ ${grounding}`;
       if (lower.includes('มากที่สุด') || lower.includes('สูงสุด') || lower.includes('top 5') || lower.includes('น้อยที่สุด') || lower.includes('ต่ำสุด')) {
         if (lower.includes('น้อยที่สุด') || lower.includes('ต่ำสุด')) {
           return `
-            📉 <strong>5 อันดับสถานศึกษาที่มีจำนวนนักเรียนน้อยที่สุด (เทอม 2/2569):</strong><br>
+            ${window.dmcSvg('trendDown', 14)} <strong>5 อันดับสถานศึกษาที่มีจำนวนนักเรียนน้อยที่สุด (เทอม 2/2569):</strong><br>
             1. <strong>รร.ลำปลาหางวิทยา:</strong> 120 คน (ขนาดกลาง, อ.พังโคน)<br>
             2. <strong>รร.เทพสวัสดิ์วิทยา:</strong> 124 คน (ขนาดกลาง, อ.พรรณานิคม)<br>
             3. <strong>รร.ท่าสงครามวิทยา:</strong> 146 คน (ขนาดกลาง, อ.อากาศอำนวย)<br>
             4. <strong>รร.บะฮีวิทยาคม:</strong> 174 คน (ขนาดกลาง, อ.พรรณานิคม)<br>
             5. <strong>รร.โพธิแสนวิทยา:</strong> 183 คน (ขนาดกลาง, อ.กุสุมาลย์)<br>
-            🎯 <em>ข้อเสนอแนะ: กลุ่มเปราะบางต่ำกว่า 150 คนควรได้รับการสนับสนุนด้านงบพัฒนาและสื่อการสอนเฉพาะกิจ</em>
+            ${window.dmcSvg('target', 14)} <em>ข้อเสนอแนะ: กลุ่มเปราะบางต่ำกว่า 150 คนควรได้รับการสนับสนุนด้านงบพัฒนาและสื่อการสอนเฉพาะกิจ</em>
           `;
         } else {
           return `
-            🏆 <strong>5 อันดับสถานศึกษาที่มีจำนวนนักเรียนมากที่สุด (เทอม 2/2569):</strong><br>
+            ${window.dmcSvg('award', 14)} <strong>5 อันดับสถานศึกษาที่มีจำนวนนักเรียนมากที่สุด (เทอม 2/2569):</strong><br>
             1. <strong>รร.สกลราชวิทยานุกูล:</strong> 3,718 คน (ขนาดใหญ่พิเศษ, อ.เมือง)<br>
             2. <strong>รร.สว่างแดนดิน:</strong> 3,248 คน (ขนาดใหญ่พิเศษ, อ.สว่างแดนดิน)<br>
             3. <strong>รร.ธาตุนารายณ์วิทยา:</strong> 3,244 คน (ขนาดใหญ่พิเศษ, อ.เมือง)<br>
@@ -2443,16 +2443,16 @@ ${grounding}`;
       // 7. Route Planner / ตรวจเยี่ยม
       if (lower.includes('เส้นทาง') || lower.includes('ตรวจเยี่ยม') || lower.includes('route') || lower.includes('เดินทาง')) {
         return `
-          🚗 <strong>ระบบวางแผนเส้นทางตรวจเยี่ยมโรงเรียนอัจฉริยะ (Route Planner):</strong><br>
+          ${window.dmcSvg('car', 14)} <strong>ระบบวางแผนเส้นทางตรวจเยี่ยมโรงเรียนอัจฉริยะ (Route Planner):</strong><br>
           ระบบออกแบบมาเพื่ออำนวยความสะดวกแก่คณะผู้บริหาร สพม.สกลนคร ในการลงพื้นที่ตรวจราชการ 8 สหวิทยาเขต โดยคำนวณระยะทาง พิกัด GPS จริง จุดพักรับประทานอาหารกลางวัน และสร้างลิงก์นำทางบน Google Maps อัตโนมัติ<br><br>
-          👉 <em>ท่านสามารถคลิกปุ่ม <strong>"🚗 แผนตรวจเยี่ยม"</strong> บนแผนที่ GIS หรือในเมนูนำทางด้านซ้ายเพื่อเปิดระบบวางแผนเส้นทางได้ทันทีครับ!</em>
+          <em>ท่านสามารถคลิกปุ่ม <strong>"${window.dmcSvg('car', 14)} แผนตรวจเยี่ยม"</strong> บนแผนที่ GIS หรือในเมนูนำทางด้านซ้ายเพื่อเปิดระบบวางแผนเส้นทางได้ทันทีครับ!</em>
         `;
       }
 
       // 8. 5 เสาหลัก / ภาพรวม
       if (lower.includes('5 เสาหลัก') || lower.includes('ภาพรวม') || lower.includes('สรุป')) {
         return `
-          🏛️ <strong>สรุปสาระสำคัญ 5 เสาหลักยุทธศาสตร์การศึกษา สพม.สกลนคร:</strong><br>
+          ${window.dmcSvg('school', 14)} <strong>สรุปสาระสำคัญ 5 เสาหลักยุทธศาสตร์การศึกษา สพม.สกลนคร:</strong><br>
           1. <strong>ประชากรนักเรียนรวม:</strong> 44,566 คน (45 โรงเรียน, 1,392 ห้องเรียน)<br>
           2. <strong>อัตราคงอยู่ (Zero Dropout):</strong> 99.44% (ลดลงระหว่างเทอม -252 คน ดีขึ้นกว่าปี 68 ที่ลด -356 คน)<br>
           3. <strong>การกระจายตัวเชิงพื้นที่:</strong> ในเมือง 34.2% : นอกเมือง 65.8% (ครอบคลุม 18 อำเภอ 8 สหวิทยาเขต)<br>
@@ -2464,19 +2464,19 @@ ${grounding}`;
       // 9. Zero Dropout / หลุด
       if (lower.includes('หลุด') || lower.includes('dropout') || lower.includes('เสี่ยง')) {
         return `
-          🚨 <strong>โรงเรียนที่ต้องเฝ้าระวังการลดลงของนักเรียนสูงสุดระหว่างภาคเรียน (2569):</strong><br>
+          ${window.dmcSvg('alert', 15)} <strong>โรงเรียนที่ต้องเฝ้าระวังการลดลงของนักเรียนสูงสุดระหว่างภาคเรียน (2569):</strong><br>
           1. <strong>รร.เตรียมอุดมศึกษา ภาคตะวันออกเฉียงเหนือ:</strong> ลดลง -42 คน (คงอยู่ 98.49%)<br>
           2. <strong>รร.ธาตุนารายณ์วิทยา:</strong> ลดลง -39 คน (คงอยู่ 98.81%)<br>
           3. <strong>รร.มัธยมวานรนิวาส:</strong> ลดลง -31 คน (คงอยู่ 98.60%)<br>
           4. <strong>รร.สกลราชวิทยานุกูล:</strong> ลดลง -22 คน (คงอยู่ 98.88%)<br>
-          🎯 <strong>แนวทางปฏิบัติ:</strong> มอบกลุ่มส่งเสริมการจัดการศึกษาและระบบดูแลช่วยเหลือนักเรียน ลงพื้นที่ติดตามสาเหตุ (ย้ายถิ่นฐาน, ปัญหาส่วนตัว) เพื่อนำเด็กกลับเข้าสู่ระบบการศึกษา
+          ${window.dmcSvg('target', 14)} <strong>แนวทางปฏิบัติ:</strong> มอบกลุ่มส่งเสริมการจัดการศึกษาและระบบดูแลช่วยเหลือนักเรียน ลงพื้นที่ติดตามสาเหตุ (ย้ายถิ่นฐาน, ปัญหาส่วนตัว) เพื่อนำเด็กกลับเข้าสู่ระบบการศึกษา
         `;
       }
 
       // 10. สุขภาวะ / AAA
       if (lower.includes('สุขภาวะ') || lower.includes('aaa') || lower.includes('เกรด')) {
         return `
-          🏆 <strong>5 อันดับสถานศึกษาที่มีดัชนีสุขภาวะสูงสุด (เกรด AAA จาก 100 คะแนนเต็ม):</strong><br>
+          ${window.dmcSvg('award', 14)} <strong>5 อันดับสถานศึกษาที่มีดัชนีสุขภาวะสูงสุด (เกรด AAA จาก 100 คะแนนเต็ม):</strong><br>
           1. <strong>รร.บ้านม่วงพิทยาคม:</strong> 94.4 คะแนน (เสถียรภาพสูงมาก, ห้องเรียนสมดุล)<br>
           2. <strong>รร.พังโคนวิทยาคม:</strong> 93.3 คะแนน (อัตราคงอยู่ดีเด่น, สหวิทยาเขตดำรงธรรม)<br>
           3. <strong>รร.คำตากล้าราชประชาสงเคราะห์:</strong> 93.3 คะแนน (สหวิทยาเขตเบญจพัฒน์)<br>
@@ -2489,24 +2489,24 @@ ${grounding}`;
       // 11. ไทม์ไลน์ 5 รอบ
       if (lower.includes('ไทม์ไลน์') || lower.includes('5 รอบ') || lower.includes('แนวโน้ม') || lower.includes('รอบเวลา')) {
         return `
-          📈 <strong>สรุปสถิติการเคลื่อนไหวของนักเรียน 5 รอบเวลาต่อเนื่อง:</strong><br>
+          ${window.dmcSvg('trendUp', 14)} <strong>สรุปสถิติการเคลื่อนไหวของนักเรียน 5 รอบเวลาต่อเนื่อง:</strong><br>
           • <strong>2568 เทอม 1:</strong> 45,403 คน (1,382 ห้อง)<br>
           • <strong>2568 เทอม 2:</strong> 45,047 คน (-356 คน ระหว่างเทอม)<br>
           • <strong>2568 สิ้นปี:</strong> 44,808 คน (-239 คน ปลายปี)<br>
           • <strong>2569 เทอม 1:</strong> 44,818 คน (+10 คน รับ ม.1/ม.4 ชดเชยได้)<br>
           • <strong>2569 เทอม 2:</strong> 44,566 คน (-252 คน ระหว่างเทอม)<br>
-          📊 ภาพรวม 2 ปีลดลงสุทธิ -837 คน (-1.84%) แต่วิกฤตการหลุดระหว่างเทอมลดความรุนแรงลงอย่างมีนัยสำคัญ
+          ${window.dmcSvg('chart', 15)} ภาพรวม 2 ปีลดลงสุทธิ -837 คน (-1.84%) แต่วิกฤตการหลุดระหว่างเทอมลดความรุนแรงลงอย่างมีนัยสำคัญ
         `;
       }
 
       // 12. งบประมาณ
       if (lower.includes('งบประมาณ') || lower.includes('รายหัว') || lower.includes('เงิน')) {
         return `
-          💰 <strong>ประมาณการงบประมาณเงินอุดหนุนรายหัว (สพฐ.):</strong><br>
+          ${window.dmcSvg('coins', 14)} <strong>ประมาณการงบประมาณเงินอุดหนุนรายหัว (สพฐ.):</strong><br>
           • <strong>ระดับมัธยมศึกษาตอนต้น (24,002 คน x 3,800 บาท):</strong> 91.21 ล้านบาท<br>
           • <strong>ระดับมัธยมศึกษาตอนปลาย (20,564 คน x 4,300 บาท):</strong> 88.43 ล้านบาท<br>
           • <strong>ยอดรวมทั้งเขต:</strong> <strong>179.63 ล้านบาท</strong> (เฉลี่ย 4,031 บาท/คน)<br>
-          💸 <strong>ผลกระทบจากการลดลงระหว่างเทอม (-252 คน):</strong> เสียโอกาสทางงบประมาณราว 1.02 ล้านบาท
+          ${window.dmcSvg('coins', 14)} <strong>ผลกระทบจากการลดลงระหว่างเทอม (-252 คน):</strong> เสียโอกาสทางงบประมาณราว 1.02 ล้านบาท
         `;
       }
 
@@ -2602,23 +2602,23 @@ ${grounding}`;
     const points = [];
 
     if (school.project && school.project.includes('1 อำเภอ 1 โรงเรียนคุณภาพ')) {
-      points.push('🏅 ติดตามความพร้อมห้องเรียนอัจฉริยะ โครงสร้างพื้นฐาน และการเป็นศูนย์กลางวิชาการระดับอำเภอ');
+      points.push(`${window.dmcSvg("award", 14)} ติดตามความพร้อมห้องเรียนอัจฉริยะ โครงสร้างพื้นฐาน และการเป็นศูนย์กลางวิชาการระดับอำเภอ`);
     }
     if (school.project && school.project.includes('พระราชดำริ')) {
-      points.push('👑 ตรวจเยี่ยมโครงการอันเนื่องมาจากพระราชดำริ การอนุรักษ์พันธุกรรมพืช และทักษะอาชีพนักเรียน');
+      points.push(`${window.dmcSvg("award", 14)} ตรวจเยี่ยมโครงการอันเนื่องมาจากพระราชดำริ การอนุรักษ์พันธุกรรมพืช และทักษะอาชีพนักเรียน`);
     }
     if (size === 'S') {
-      points.push(`⚠️ โรงเรียนขนาดเล็ก (${total} คน): ตรวจสอบแนวทางการจัดการเรียนรวม/แชร์ทรัพยากรครูในสหวิทยาเขต`);
+      points.push(`${window.dmcSvg('alert', 14)} โรงเรียนขนาดเล็ก (${total} คน): ตรวจสอบแนวทางการจัดการเรียนรวม/แชร์ทรัพยากรครูในสหวิทยาเขต`);
     } else if (size === 'XL') {
-      points.push(`🏢 โรงเรียนขนาดใหญ่พิเศษ (${total.toLocaleString()} คน): ติดตามการบริหารอัตรากำลังครูและงบประมาณรายหัว`);
+      points.push(`${window.dmcSvg('school', 14)} โรงเรียนขนาดใหญ่พิเศษ (${total.toLocaleString()} คน): ติดตามการบริหารอัตรากำลังครูและงบประมาณรายหัว`);
     }
     if (diff < -15) {
-      points.push(`📉 นักเรียนลดลงสุทธิ ${Math.abs(diff)} คน: ติดตามมาตรการ Zero Dropout และการป้องกันเด็กหลุดจากระบบ`);
+      points.push(`${window.dmcSvg('trendDown', 14)} นักเรียนลดลงสุทธิ ${Math.abs(diff)} คน: ติดตามมาตรการ Zero Dropout และการป้องกันเด็กหลุดจากระบบ`);
     } else if (diff > 15) {
-      points.push(`📈 นักเรียนเพิ่มขึ้น +${diff} คน: นิเทศการบริหารจัดการห้องเรียนและความเพียงพอของสื่อการสอน`);
+      points.push(`${window.dmcSvg('trendUp', 14)} นักเรียนเพิ่มขึ้น +${diff} คน: นิเทศการบริหารจัดการห้องเรียนและความเพียงพอของสื่อการสอน`);
     }
     if (points.length === 0) {
-      points.push('📌 นิเทศติดตามนโยบาย "เรียนดี มีความสุข" และตรวจเยี่ยมสภาพแวดล้อมความปลอดภัยในสถานศึกษา');
+      points.push(`${window.dmcSvg("pin", 14)} นิเทศติดตามนโยบาย "เรียนดี มีความสุข" และตรวจเยี่ยมสภาพแวดล้อมความปลอดภัยในสถานศึกษา`);
     }
     return points;
   }
@@ -2876,9 +2876,9 @@ ${grounding}`;
         type: 'start',
         time: minutesToTimeStr(currentMinute),
         title: SEC_SAKON_OFFICE.name,
-        badge: '🏛️ จุดเริ่มต้น',
+        badge: `${window.dmcSvg("school", 14)} จุดเริ่มต้น`,
         desc: `ออกเดินทางจากสำนักงานเขตพื้นที่การศึกษา (${SEC_SAKON_OFFICE.address})`,
-        actionHtml: `<a href="tel:${SEC_SAKON_OFFICE.tel}" style="color: #1e40af; background: #e0e7ff; padding: 2px 8px; border-radius: 4px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 โทร: ${SEC_SAKON_OFFICE.tel}</a>`
+        actionHtml: `<a href="tel:${SEC_SAKON_OFFICE.tel}" style="color: #1e40af; background: #e0e7ff; padding: 2px 8px; border-radius: 4px; text-decoration: none; font-size: 11px; font-weight: 600;"> โทร: ${SEC_SAKON_OFFICE.tel}</a>`
       });
 
       // 2. Each Stop
@@ -2894,7 +2894,7 @@ ${grounding}`;
           timelineItems.push({
             type: 'lunch',
             time: `${minutesToTimeStr(currentMinute)} - ${minutesToTimeStr(currentMinute + 45)}`,
-            title: '🍱 พักรับประทานอาหารกลางวัน (45 นาที)',
+            title: `${window.dmcSvg("clock", 14)} พักรับประทานอาหารกลางวัน (45 นาที)`,
             badge: 'พักกลางวัน',
             desc: `พักรับประทานอาหารกลางวันในพื้นที่ อ.${stop.school.amphoe} ก่อนดำเนินการตรวจราชการต่อ`,
             actionHtml: ''
@@ -2936,7 +2936,7 @@ ${grounding}`;
           type: 'end',
           time: minutesToTimeStr(currentMinute),
           title: `กลับถึง ${SEC_SAKON_OFFICE.name}`,
-          badge: '🏁 สิ้นสุดภารกิจ',
+          badge: `${window.dmcSvg("flag", 14)} สิ้นสุดภารกิจ`,
           desc: `เดินทางกลับถึง สพท. (ระยะทางช่วงสุดท้าย ${plan.returnLeg.legDistanceKm} กม. • ใช้เวลาเดินทาง ${plan.returnLeg.legTravelMins} นาที)`,
           actionHtml: ''
         });
@@ -2956,14 +2956,14 @@ ${grounding}`;
             const card = document.createElement('div');
             card.className = 'route-stop-card start-hub';
             card.innerHTML = `
-              <div class="route-stop-number start">🏛️</div>
+              <div class="route-stop-number start">${window.dmcSvg('school', 14)}</div>
               <div style="flex: 1;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 6px;">
                   <div>
                     <h5 style="margin: 0; font-size: 14px; font-weight: 700; color: #1e3a8a;">${item.title}</h5>
                     <p style="margin: 3px 0 0 0; font-size: 12px; color: #64748b;">${item.desc}</p>
                   </div>
-                  <span style="font-size: 13px; font-weight: 700; color: #1e3a8a; background: #e0e7ff; padding: 2px 8px; border-radius: 4px;">⏰ ${item.time}</span>
+                  <span style="font-size: 13px; font-weight: 700; color: #1e3a8a; background: #e0e7ff; padding: 2px 8px; border-radius: 4px;">${window.dmcSvg('clock', 14)} ${item.time}</span>
                 </div>
                 <div style="margin-top: 6px;">${item.actionHtml}</div>
               </div>
@@ -2973,11 +2973,11 @@ ${grounding}`;
             const card = document.createElement('div');
             card.className = 'route-stop-card lunch-break';
             card.innerHTML = `
-              <div class="route-stop-number lunch">🍱</div>
+              <div class="route-stop-number lunch">${window.dmcSvg('clock', 14)}</div>
               <div style="flex: 1;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 6px;">
                   <h5 style="margin: 0; font-size: 13.5px; font-weight: 700; color: #92400e;">${item.title}</h5>
-                  <span style="font-size: 12px; font-weight: 700; color: #92400e; background: #fef3c7; padding: 2px 8px; border-radius: 4px;">⏰ ${item.time}</span>
+                  <span style="font-size: 12px; font-weight: 700; color: #92400e; background: #fef3c7; padding: 2px 8px; border-radius: 4px;">${window.dmcSvg('clock', 14)} ${item.time}</span>
                 </div>
                 <p style="margin: 3px 0 0 0; font-size: 12px; color: #78350f;">${item.desc}</p>
               </div>
@@ -2987,7 +2987,7 @@ ${grounding}`;
             // Leg travel banner
             const legDiv = document.createElement('div');
             legDiv.className = 'route-leg-divider';
-            legDiv.innerHTML = `🚗 เดินทาง ${item.legDistance} กม. (~${item.legTravelMins} นาที)`;
+            legDiv.innerHTML = `${window.dmcSvg('car', 14)} เดินทาง ${item.legDistance} กม. (~${item.legTravelMins} นาที)`;
             timelineContainer.appendChild(legDiv);
 
             const s = item.school;
@@ -3003,15 +3003,15 @@ ${grounding}`;
                       <span class="school-popup-badge" style="background: rgba(30,58,138,0.08); color: #1e3a8a; border: 1px solid rgba(30,58,138,0.25); font-size: 10.5px; padding: 1px 6px; border-radius: 4px;">
                         ขนาด ${item.size} • ${s.cluster}
                       </span>
-                      ${s.project ? `<span style="background: #fef3c7; color: #92400e; font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 600;">🏅 ${s.project}</span>` : ''}
+                      ${s.project ? `<span style="background: #fef3c7; color: #92400e; font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 600;">${window.dmcSvg('award', 14)} ${s.project}</span>` : ''}
                     </div>
                     <div style="margin-top: 4px; font-size: 12px; color: #475569;">
-                      📍 ต.${s.tambon || ''} อ.${s.amphoe} (ห่าง สพท. ${s.distanceKm || '--'} กม.) • <strong>นักเรียน ${item.totalStd.toLocaleString()} คน</strong> (${item.rooms} ห้อง)
+                      ${window.dmcSvg('pin', 14)} ต.${s.tambon || ''} อ.${s.amphoe} (ห่าง สพท. ${s.distanceKm || '--'} กม.) • <strong>นักเรียน ${item.totalStd.toLocaleString()} คน</strong> (${item.rooms} ห้อง)
                     </div>
                   </div>
                   <div style="text-align: right;">
                     <div style="font-size: 13px; font-weight: 700; color: #047857; background: #d1fae5; padding: 2px 8px; border-radius: 4px; display: inline-block;">
-                      ⏰ ถึง: ${item.arrivalTime} — ออก: ${item.departureTime}
+                      ${window.dmcSvg('clock', 14)} ถึง: ${item.arrivalTime} — ออก: ${item.departureTime}
                     </div>
                     <div style="font-size: 10.5px; color: #64748b; margin-top: 2px;">(เวลาตรวจเยี่ยม ${durationMins} นาที)</div>
                   </div>
@@ -3020,7 +3020,7 @@ ${grounding}`;
                 <!-- Focus Points List -->
                 <div style="margin-top: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 8px 12px;">
                   <span style="font-size: 11px; font-weight: 700; color: #334155; display: block; margin-bottom: 4px;">
-                    🎯 ประเด็นตรวจราชการเน้นย้ำ (Key Mission Talking Points):
+                    ${window.dmcSvg('target', 14)} ประเด็นตรวจราชการเน้นย้ำ (Key Mission Talking Points):
                   </span>
                   <ul style="margin: 0; padding-left: 18px; font-size: 11.5px; color: #334155; line-height: 1.5;">
                     ${item.focusPoints.map(p => `<li>${p}</li>`).join('')}
@@ -3029,10 +3029,10 @@ ${grounding}`;
 
                 <!-- Contact & Dossier Actions -->
                 <div style="display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap;">
-                  ${s.tel ? `<a href="tel:${s.tel}" style="background: #e0e7ff; color: #1e40af; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 โทร: ${s.tel}</a>` : ''}
-                  ${s.website ? `<a href="${s.website}" target="_blank" rel="noopener" style="background: #d1fae5; color: #065f46; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-size: 11px; font-weight: 600;">🌐 เว็บไซต์โรงเรียน</a>` : ''}
+                  ${s.tel ? `<a href="tel:${s.tel}" style="background: #e0e7ff; color: #1e40af; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-size: 11px; font-weight: 600;"> โทร: ${s.tel}</a>` : ''}
+                  ${s.website ? `<a href="${s.website}" target="_blank" rel="noopener" style="background: #d1fae5; color: #065f46; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-size: 11px; font-weight: 600;">${window.dmcSvg('globe', 14)} เว็บไซต์โรงเรียน</a>` : ''}
                   <button class="btn btn-secondary" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; cursor: pointer;" onclick="window.openSchoolDetailModal && window.openSchoolDetailModal('${s.id}')">
-                    🔍 เปิดแฟ้ม 360°
+                    ${window.dmcSvg('search', 14)} เปิดแฟ้ม 360°
                   </button>
                 </div>
               </div>
@@ -3042,14 +3042,14 @@ ${grounding}`;
             const card = document.createElement('div');
             card.className = 'route-stop-card start-hub';
             card.innerHTML = `
-              <div class="route-stop-number start">🏁</div>
+              <div class="route-stop-number start">${window.dmcSvg('flag', 14)}</div>
               <div style="flex: 1;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 6px;">
                   <div>
                     <h5 style="margin: 0; font-size: 14px; font-weight: 700; color: #1e3a8a;">${item.title}</h5>
                     <p style="margin: 3px 0 0 0; font-size: 12px; color: #64748b;">${item.desc}</p>
                   </div>
-                  <span style="font-size: 13px; font-weight: 700; color: #1e3a8a; background: #e0e7ff; padding: 2px 8px; border-radius: 4px;">⏰ ${item.time}</span>
+                  <span style="font-size: 13px; font-weight: 700; color: #1e3a8a; background: #e0e7ff; padding: 2px 8px; border-radius: 4px;">${window.dmcSvg('clock', 14)} ${item.time}</span>
                 </div>
               </div>
             `;
@@ -3067,7 +3067,7 @@ ${grounding}`;
         // Start Office Marker
         const officeIcon = L.divIcon({
           className: 'custom-route-marker-wrap',
-          html: '<div class="leaflet-route-marker start" title="สพม.สกลนคร">🏛️</div>',
+          html: '<div class="leaflet-route-marker start" title="สพม.สกลนคร">' + window.dmcSvg('school', 14) + '</div>',
           iconSize: [32, 32],
           iconAnchor: [16, 16]
         });
@@ -3247,7 +3247,7 @@ ${grounding}`;
         </div>
 
         <div class="no-print" style="text-align: center; margin-top: 25px;">
-          <button onclick="window.print()" style="padding: 8px 20px; font-size: 14px; background: #1e40af; color: #fff; border: none; border-radius: 6px; cursor: pointer;">🖨️ สั่งพิมพ์เอกสารนี้</button>
+          <button onclick="window.print()" style="padding: 8px 20px; font-size: 14px; background: #1e40af; color: #fff; border: none; border-radius: 6px; cursor: pointer;"> สั่งพิมพ์เอกสารนี้</button>
         </div>
       </body>
       </html>
@@ -3464,7 +3464,7 @@ ${grounding}`;
             weight: 2.5,
             dashArray: '6, 6'
           }).bindTooltip(
-            `เครือข่าย ร.ร.เล็ก: ${small.s.shortName || small.s.name} (${small.total} คน) ➔ ${bestHub.s.shortName || bestHub.s.name} (${bestDist.toFixed(2)} กม.)`
+            `เครือข่าย ร.ร.เล็ก: ${small.s.shortName || small.s.name} (${small.total} คน) → ${bestHub.s.shortName || bestHub.s.name} (${bestDist.toFixed(2)} กม.)`
           ).addTo(overlayGroup);
         }
       });
@@ -3549,11 +3549,11 @@ ${grounding}`;
         resultEl.innerHTML = `
           <div style="padding: 10px 12px; border-radius: 8px; border: 1px solid ${ok ? '#bbf7d0' : '#fecaca'}; background: ${ok ? '#f0fdf4' : '#fef2f2'}; color: ${ok ? '#166534' : '#991b1b'};">
             <div style="font-weight: 700; margin-bottom: 4px;">
-              ${ok ? '✅ ไฟล์ผ่านการตรวจสอบ 45/45 โรงเรียน' : `⚠️ พบโรงเรียนเพียง ${foundIds.size}/45 แห่ง`}
+              ${ok ? `${window.dmcSvg("check", 14)} ไฟล์ผ่านการตรวจสอบ 45/45 โรงเรียน` : `${window.dmcSvg("alert", 14)} พบโรงเรียนเพียง ${foundIds.size}/45 แห่ง`}
             </div>
             <div>Encoding: <strong>${encodingUsed}</strong> | นร.รวม: <strong>${totalStudents.toLocaleString()}</strong> คน | ห้องเรียน: <strong>${totalRooms.toLocaleString()}</strong> ห้อง</div>
             ${missing.length > 0 ? `<div style="margin-top: 4px;">ขาด: ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? '...' : ''}</div>` : ''}
-            ${anomalies.length > 0 ? `<div style="margin-top: 4px; color: #b45309;">🔎 เปลี่ยนแปลง ≥15% เทียบ y69_2: ${anomalies.join(', ')}</div>` : ''}
+            ${anomalies.length > 0 ? `<div style="margin-top: 4px; color: #b45309;">${window.dmcSvg('search', 14)} เปลี่ยนแปลง ≥15% เทียบ y69_2: ${anomalies.join(', ')}</div>` : ''}
           </div>
         `;
       };
