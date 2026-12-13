@@ -616,7 +616,7 @@
         if (pinInput) pinInput.value = '';
         const action = pendingUnlockAction || loadAndShowDashboard;
         pendingUnlockAction = null;
-        await action();
+        await action(pin);
       } else {
         if (pinErrorMsg) pinErrorMsg.style.display = 'block';
         if (pinInput) { pinInput.value = ''; pinInput.focus(); }
